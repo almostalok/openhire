@@ -219,3 +219,32 @@ const item = z.object({
   eligibility: z.string().max(600).optional(),
   expires: z.string().datetime(),
 });
+export async function ingest(
+  q: Query,
+  source: string,
+  domain: string,
+  items: unknown,
+) {
+  const records = parse(z.array(item).min(1).max(500), items);
+  for (const r of records) {
+    const u = new URL(r.url);
+    check(
+      u.protocol === "https:" &&
+        !u.username &&
+        !u.password &&
+        u.hostname === domain &&
+        Date.parse(r.expires) > Date.now(),
+      "Use current listings on the authorized HTTPS domain.",
+    );
+    u.hash = "";
+    for (const k of Array.from(u.searchParams.keys()))
+      if (/^utm_|^ref$/i.test(k)) u.searchParams.delete(k);
+    u.searchParams.sort();
+    const id = u.href.replace(/\/$/, "");
+    const v: Listing = { ...r, url: u.href, id, checked: now(), source };
+    await q(
+      "insert into listings values ($1,$2,$3) on conflict(id) do update set source=excluded.source,data=excluded.data",
+      [id, source, JSON.stringify(v)],
+    );
+  }
+}
