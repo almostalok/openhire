@@ -308,3 +308,356 @@ function Activity() {
     </aside>
   );
 }
+export function Discover({ saved }: { saved: boolean }) {
+  const { data, run, go, open } = useApp();
+  const [n, set] = useState(0),
+    [q, search] = useState(""),
+    [mode, filter] = useState(""),
+    [filters, show] = useState(false);
+  const x = useRef(0);
+  const [deck, display] = useState(false);
+  const p = data.me!.profile,
+    prefs = preferencesFor(p);
+  const [track, setTrack] = useState(""),
+    [type, setType] = useState("");
+  const activeFilters = !!(q || mode || track || type);
+  function clear() {
+    filter("");
+    search("");
+    setTrack("");
+    setType("");
+    set(0);
+  }
+  const list = sortRoles(
+    data.jobs,
+    prefs,
+    data.entries.map((e) => e.job),
+  ).filter(
+    (j) =>
+      !j.closed &&
+      (!saved || data.saved.includes(j.id)) &&
+      (!mode || j.mode === mode) &&
+      (!track || String(j.path) === track) &&
+      (!type || j.intern === (type === "Internship")) &&
+      [j.company, j.title, j.city, ...j.skills]
+        .join(" ")
+        .toLowerCase()
+        .includes(q.trim().toLowerCase()),
+  );
+  const index = n % list.length,
+    j = list[index];
+  const applied = j && data.entries.some((e) => e.job === j.id);
+  const [startY, setY] = useState(0);
+  const isSaved = j && data.saved.includes(j.id);
+  function move(d: number) {
+    set((index + list.length + d) % list.length);
+  }
+  return (
+    <section className="hub">
+      {!saved && (
+        <div className="greeting">
+          <OrbitArt compact />
+          <div>
+            <h1>Hi, {p.name.trim().split(/\s+/)[0]}!</h1>
+            <p>
+              {paths[prefs.path]} ·{" "}
+              {prefs.mode === "Any" ? "All work modes" : prefs.mode}
+            </p>
+            <button onClick={() => go(data.me!.demo ? "profile" : "edit")}>
+              <SlidersHorizontal /> Job preferences
+            </button>
+          </div>
+        </div>
+      )}
+      <div className={deck ? "hubLayout single" : "hubLayout"}>
+        <div className="feed">
+          <div className="between feedTitle">
+            <h2>
+              {saved ? "Saved roles" : "Jobs for you"}{" "}
+              <span>{list.length}</span>
+            </h2>
+            <div className="row">
+              <div className="displayToggle">
+                <button
+                  aria-label="Grid view"
+                  title="Grid view"
+                  aria-pressed={!deck}
+                  onClick={() => display(false)}
+                >
+                  <LayoutGrid />
+                </button>
+                <button
+                  aria-label="Swipe view"
+                  title="Swipe view"
+                  aria-pressed={deck}
+                  onClick={() => display(true)}
+                >
+                  <GalleryHorizontalEnd />
+                </button>
+              </div>
+              {deck ? (
+                <Progress />
+              ) : (
+                <div className="quickProgress">
+                  <Progress />
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="findJobs">
+            <label>
+              <Search />
+              <input
+                placeholder="Search jobs, skills or cities"
+                type="search"
+                aria-label="Search roles"
+                value={q}
+                onChange={(e) => {
+                  search(e.target.value);
+                  set(0);
+                }}
+              />
+            </label>
+            <button
+              aria-label="Filters"
+              aria-expanded={filters}
+              className={
+                "filterToggle " + (filters || activeFilters ? "black" : "white")
+              }
+              onClick={() => show(!filters)}
+            >
+              <SlidersHorizontal /> <span>Filters</span>
+            </button>
+          </div>
+          {filters && (
+            <div className="bar searchBar">
+              <select
+                aria-label="Work mode"
+                value={mode}
+                onChange={(e) => {
+                  filter(e.target.value);
+                  set(0);
+                }}
+              >
+                <option value="">All modes</option>
+                <option>Remote</option>
+                <option>On-site</option>
+                <option>Hybrid</option>
+              </select>
+              <select
+                aria-label="Career path"
+                value={track}
+                onChange={(e) => {
+                  setTrack(e.target.value);
+                  set(0);
+                }}
+              >
+                <option value="">All careers</option>
+                {paths.map((s, i) => (
+                  <option key={s} value={i}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Role type"
+                value={type}
+                onChange={(e) => {
+                  setType(e.target.value);
+                  set(0);
+                }}
+              >
+                <option value="">All types</option>
+                <option>Full-time</option>
+                <option>Internship</option>
+              </select>
+              <button className="link" onClick={clear}>
+                Reset
+              </button>
+            </div>
+          )}
+          {!saved && <Partners />}
+          {!j ? (
+            <Blank>
+              <h3>
+                {activeFilters
+                  ? "No matching roles"
+                  : saved
+                    ? "No saved roles yet"
+                    : "No open roles yet"}
+              </h3>
+              <button
+                onClick={() => {
+                  clear();
+                  if (!activeFilters) go("work");
+                }}
+              >
+                {activeFilters ? "Clear filters" : "Browse all roles"}{" "}
+                <ArrowRight />
+              </button>
+            </Blank>
+          ) : !deck ? (
+            <div className="jobGrid">
+              {list.map((role) => (
+                <JobTile key={role.id} j={role} />
+              ))}
+            </div>
+          ) : (
+            <div className="spread">
+              <div className="deck">
+                <article
+                  className="role"
+                  key={j.id}
+                  onTouchStart={(e) => {
+                    x.current = e.touches[0].clientX;
+                    setY(e.touches[0].clientY);
+                  }}
+                  onTouchEnd={(e) => {
+                    let d = x.current - e.changedTouches[0].clientX;
+                    if (
+                      Math.abs(d) > 65 &&
+                      Math.abs(d) >
+                        Math.abs(startY - e.changedTouches[0].clientY)
+                    )
+                      move(Math.sign(d));
+                  }}
+                >
+                  <div className="cover">
+                    {j.sample ? <Photo index={j.mark} /> : <Mark j={j} />}
+                    <span className="badge">
+                      {j.sample ? "Sample · " : ""}
+                      {age(j)}
+                    </span>
+                    <button
+                      aria-label={isSaved ? "Unsave role" : "Save role"}
+                      className="circle save"
+                      onClick={() => run("save", { id: j.id, saved: !isSaved })}
+                    >
+                      <Bookmark fill={isSaved ? "currentColor" : "none"} />
+                    </button>
+                    <strong>
+                      {j.sample
+                        ? leads[j.mark % 4] + " is hiring"
+                        : (j.lead || j.company) + " is hiring"}
+                    </strong>
+                  </div>
+                  <div className="summary">
+                    <Mark j={j} />
+                    <small>
+                      {j.company} {applied && " · Applied"}
+                    </small>
+                    <h2>{j.title}</h2>
+                    <div className="metrics">
+                      <div>
+                        <b>{range(j)}</b>
+                        <small>{j.intern ? "Stipend" : "Fixed pay"}</small>
+                      </div>
+                      <div>
+                        <b>{j.experience}</b>
+                        <small>Experience</small>
+                      </div>
+                      <div>
+                        <b>{j.mode}</b>
+                        <small>Work mode</small>
+                      </div>
+                    </div>
+                    <div className="row location">
+                      <MapPin />
+                      {j.city} <span>·</span> <Clock3 />
+                      Reply in 7 days
+                    </div>
+                  </div>
+                </article>
+                <div className="row controls">
+                  <button
+                    className="circle"
+                    aria-label="Previous"
+                    onClick={() => move(-1)}
+                  >
+                    <ChevronLeft />
+                  </button>
+                  <button className="black big" onClick={() => open(j)}>
+                    {applied ? "View application" : "View role"}{" "}
+                    <ArrowUpRight />
+                  </button>
+                  <button
+                    className="circle"
+                    aria-label="Next"
+                    onClick={() => move(1)}
+                  >
+                    <ChevronRight />
+                  </button>
+                </div>
+                <small className="center">
+                  {index + 1} of {list.length} roles
+                </small>
+                <button className="mobileFit" onClick={() => open(j)}>
+                  <Compass />
+                  <span>
+                    <b>
+                      {
+                        j.skills.filter((s) =>
+                          p.skills
+                            .toLowerCase()
+                            .split(",")
+                            .map((v) => v.trim())
+                            .includes(s.toLowerCase()),
+                        ).length
+                      }{" "}
+                      of {j.skills.length} skills on your profile
+                    </b>
+                    <small>
+                      {j.intern
+                        ? "Monthly stipend"
+                        : p.pay
+                          ? p.pay <= j.high
+                            ? "Meets your minimum"
+                            : "Below your minimum"
+                          : "Review salary and benefits"}{" "}
+                      · See criteria
+                    </small>
+                  </span>
+                  <ChevronRight />
+                </button>
+              </div>
+              <aside className="stack">
+                <div className="stack">
+                  <small className="eyebrow">Your fit at {j.company}</small>
+                  {j.lead && (
+                    <small>
+                      {j.lead} · {j.position}
+                    </small>
+                  )}
+                  <h2>{j.title}</h2>
+                  <p>{j.description}</p>
+                </div>
+                <Criteria j={j} />
+                <div className="row">
+                  <span className="circle">
+                    <EyeOff />
+                  </span>
+                  <div>
+                    <b>
+                      {j.intern
+                        ? "Monthly stipend"
+                        : !p.pay
+                          ? "No salary preference"
+                          : p.pay <= j.high
+                            ? "Meets your minimum"
+                            : "Below your minimum"}
+                    </b>
+                    <small>Salary preferences stay private</small>
+                  </div>
+                </div>
+                <button className="white" onClick={() => go("passport")}>
+                  <BookOpen /> Open Skills Passport <ChevronRight />
+                </button>
+              </aside>
+            </div>
+          )}
+        </div>
+        {!deck && <Activity />}
+      </div>
+    </section>
+  );
+}
