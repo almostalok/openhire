@@ -216,3 +216,152 @@ test("Demo sees synthetic jobs and private standing", async () => {
     undefined,
   );
 });
+test("Onboard, publish, assess, apply twice, review blind, shortlist, appeal, answer", async () => {
+  const team = client(),
+    candidate = client(),
+    stranger = client();
+  const auth = { email: "ash@example.org", password: "test only credential" };
+  await team("register", {
+    ...auth,
+    email: "team@example.org",
+    role: "employer",
+    company: "Studio",
+    recruiter: { lead: "Mira", position: "Engineering lead" },
+  });
+  await stranger("register", {
+    ...auth,
+    email: "other@example.org",
+    role: "employer",
+    company: "Other",
+  });
+  const job = {
+    title: "Analyst",
+    description: "Create a dashboard for our product team.",
+    path: 1,
+    mode: "Hybrid",
+    city: "Mumbai",
+    experience: "0-2 years",
+    weights: [40, 35, 25],
+    low: 5,
+    high: 9,
+    intern: false,
+    benefits: "Health insurance",
+    bonus: 1,
+    bond: "None",
+  };
+  await team("publish", { ...job, weights: [60, 20, 20] }, 400);
+  const {
+    jobs: [{ id }],
+  } = await team("publish", job);
+  assert.equal((await candidate()).jobs.find((j) => j.id === id).lead, "Mira");
+  const profile = {
+    name: "Private Person",
+    pay: 6.25,
+    preferences: { path: 1, mode: "Remote", kind: "Both" },
+    skills: "SQL, Excel",
+    years: 1,
+    project: "Built a dashboard to track travel costs.",
+  };
+  await candidate("register", { ...auth, profile, role: "candidate" });
+  await candidate("logout");
+  assert.equal((await candidate()).me, null);
+  assert.deepEqual(
+    (await candidate("login", auth)).me.profile.preferences,
+    profile.preferences,
+  );
+  await candidate("apply", { id: "sample-0" }, 403);
+  await candidate("publish", job, 400);
+  await candidate("assess", { path: 1, answers: [1, 0, 2] });
+  await candidate("assess", { path: 1, answers: [1, 0, 2] }, 403);
+  assert.deepEqual((await candidate("save", { id, saved: true })).saved, [id]);
+  await Promise.all([
+    candidate("apply", { id, share: true }),
+    candidate("apply", { id, share: true }),
+  ]);
+  const { entries } = await team();
+  assert.equal(entries.length, 1);
+  const [e] = entries;
+  assert.equal(e.score, 100);
+  assert.equal(e.coverage, 40);
+  assert.equal(e.match, "Within budget");
+  assert.equal(e.rank, 0);
+  assert.equal(e.profile.name, "");
+  assert(!("email" in e));
+  assert(!("pay" in e.profile));
+  assert(!("preferences" in e.profile));
+  assert(Math.abs(Date.parse(e.due) - Date.parse(e.created) - 7 * day) < 1000);
+  const decision = {
+    id: e.id,
+    message: "Solid SQL evidence. Add tests for missing values.",
+    status: "Shortlisted",
+    ratings: [70, null],
+  };
+  await stranger("decision", decision, 403);
+  const chat = { id: e.id, message: "When can we meet?" };
+  await candidate("message", chat, 403);
+  await team("decision", { ...decision, message: "" }, 400);
+  const {
+    entries: [visible],
+  } = await team("decision", decision);
+  assert.equal(visible.email, auth.email);
+  await candidate("message", chat);
+  assert.equal((await team()).entries[0].messages[0].text, chat.message);
+  await stranger("message", chat, 403);
+  assert(!("pay" in visible.profile));
+  assert(!("preferences" in visible.profile));
+  await team("decision", decision, 403);
+  assert.equal((await candidate()).entries[0].note, decision.message);
+  await candidate("review", {
+    id: e.id,
+    message: "Please recheck the spreadsheet tab in my project.",
+  });
+  const message =
+    "Reviewed the extra worksheet. The corrected score reflects the pivot table.";
+  const correction = {
+    id: e.id,
+    message,
+    correct: true,
+    status: "Shortlisted",
+    ratings: [95, 85],
+  };
+  await stranger("answer", correction, 403);
+  await team("answer", correction);
+  await team("answer", correction, 403);
+  assert.equal((await candidate()).entries[0].answer, message);
+  const corrected = (await candidate()).entries[0];
+  assert.deepEqual(corrected.original.scores, [100, 70, null]);
+  assert.deepEqual(corrected.scores, [100, 95, 85]);
+  const change = {
+    id,
+    revision: 0,
+    weights: [30, 35, 35],
+    reason: "We now put greater weight on data visualization.",
+  };
+  await stranger("revise", change, 403);
+  await team("revise", change);
+  await team("revise", change, 403);
+  const revised = (await candidate()).entries[0];
+  assert.equal(revised.score, 93);
+  assert.equal(revised.due, e.due);
+  assert.deepEqual(revised.original.weights, [40, 35, 25]);
+  const other = client();
+  await other("register", {
+    ...auth,
+    email: "new@example.org",
+    role: "candidate",
+    profile,
+  });
+  await other("assess", { path: 1, answers: [1, 0, 2] });
+  await other("apply", { id, revision: 0 }, 403);
+  const next = (await other("apply", { id, revision: 1 })).entries[0];
+  assert.equal(next.score, null);
+  await team("update", {
+    id: next.id,
+    message: "Your review is scheduled for tomorrow.",
+  });
+  assert.equal((await other()).entries[0].due, next.due);
+  assert.equal(
+    (await other()).entries[0].update,
+    "Your review is scheduled for tomorrow.",
+  );
+});
