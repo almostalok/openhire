@@ -146,3 +146,24 @@ export function interview(path: number) {
     "What evidence showed whether your approach worked? What would you change next time?",
   ];
 }
+export function practiceReview(answer: string) {
+  const action =
+    /\b(i|we)\s+(would|used|chose|created|wrote|tested|built|led|checked|asked|designed|measured|compared|found|implemented|will)|\bfirst\b/i.test(
+      answer,
+    );
+  const evidence =
+    /\d|measur|observ|metric|verif|test|result|feedback|compar/i.test(answer);
+  const reason =
+    /because|so that|instead|trade.off|therefore|since|to avoid/i.test(answer);
+  return [
+    action
+      ? "You described an action."
+      : "Describe the action you personally took.",
+    evidence
+      ? "Connect your evidence to the outcome."
+      : "Add a test, observation or real measurement.",
+    reason
+      ? "Explain one alternative you considered."
+      : "Explain why you chose this approach.",
+  ].join(" ");
+}
