@@ -84,3 +84,90 @@ export function Changes({ j, e }: { j: Job; e?: Entry }) {
     </section>
   );
 }
+export function RoleTools({ j }: { j: Job }) {
+  const { busy, run } = useApp();
+  const [edit, show] = useState(false),
+    [weights, set] = useState(j.weights);
+  return (
+    <>
+      <div className="between tools">
+        <details>
+          <summary>Response history</summary>
+          <RecordCard j={j} />
+        </details>
+        {!j.closed && (
+          <button className="white" onClick={() => show(true)}>
+            <SlidersHorizontal />
+            Edit criteria
+          </button>
+        )}
+      </div>
+      {j.closed && (
+        <p className="notice">
+          Intake closed. You can still resolve applications and appeals.
+        </p>
+      )}
+      {edit && (
+        <Sheet close={() => show(false)}>
+          <h2>Evaluation criteria</h2>
+          <p>
+            {j.title} · {j.company}
+          </p>
+          <form
+            className="stack"
+            onSubmit={async (ev) => {
+              ev.preventDefault();
+              if (
+                await run("revise", {
+                  id: j.id,
+                  revision: j.revisions?.length ?? 0,
+                  reason: new FormData(ev.currentTarget).get("reason"),
+                  weights,
+                })
+              )
+                show(false);
+            }}
+          >
+            {j.skills.map((s, i) => (
+              <Input
+                key={s}
+                type="number"
+                title={s + " · currently " + j.weights[i] + "%"}
+                min={standard[i] - 10}
+                max={standard[i] + 10}
+                value={weights[i]}
+                onChange={(ev) =>
+                  set(weights.map((n, k) => (k === i ? +ev.target.value : n)))
+                }
+              />
+            ))}
+            <small>
+              Total {weights.reduce((a, b) => a + b)}% · Use 100% within 10
+              points of each standard weight.
+            </small>
+            <Note
+              name="reason"
+              maxLength={600}
+              title="Explain the change to all applicants"
+            />
+            <p>
+              Applicants will see the changes in their tracker. Scores and ranks
+              will update. Earlier decisions stay on record.
+            </p>
+            <button
+              className="black"
+              disabled={
+                busy ||
+                !validWeights(weights) ||
+                weights.every((n, i) => n === j.weights[i])
+              }
+            >
+              Publish changes
+            </button>
+          </form>
+          <Changes j={j} />
+        </Sheet>
+      )}
+    </>
+  );
+}
