@@ -210,3 +210,29 @@ export function Audit({ e, j }: { e: Entry; j: Job }) {
     </>
   );
 }
+export function Update({ e }: { e: Entry }) {
+  const { run, busy } = useApp();
+  return (
+    <details>
+      <summary>Send a screening update</summary>
+      <form
+        className="stack"
+        onSubmit={async (ev) => {
+          ev.preventDefault();
+          await run("update", {
+            id: e.id,
+            message: new FormData(ev.currentTarget).get("message"),
+          });
+        }}
+      >
+        <Note name="message" title="What is happening next?" />
+        <small>
+          This update leaves the original decision deadline in place.
+        </small>
+        <button disabled={busy} className="white">
+          Send update
+        </button>
+      </form>
+    </details>
+  );
+}
