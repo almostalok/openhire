@@ -365,3 +365,93 @@ test("Onboard, publish, assess, apply twice, review blind, shortlist, appeal, an
     "Your review is scheduled for tomorrow.",
   );
 });
+test("Interview confirmation, rescheduling, submitted work and stage decision", async () => {
+  const team = client(),
+    candidate = client();
+  await team("demo", { role: "employer" });
+  const model = await candidate("demo", { role: "candidate" });
+  const id = model.entries.find((e) => e.status === "Shortlisted").id;
+  const invitation = {
+    id,
+    kind: "Interview",
+    message: "Discuss how you built a reading list.",
+    time: new Date(Date.now() + day).toISOString(),
+  };
+  await candidate("invite", invitation, 403);
+  await team("invite", invitation);
+  const stage = (await candidate()).entries.find((e) => e.id === id).stages[0]
+    .id;
+  await candidate("accept", { id, stage });
+  await team("complete", { id, stage }, 403);
+  await candidate("reschedule", {
+    id,
+    stage,
+    message: "Please schedule this next Thursday.",
+  });
+  await team("invite", { ...invitation, kind: "Assignment", stage });
+  const task = (await candidate()).entries.find((e) => e.id === id).stages[1];
+  const submission = {
+    id,
+    stage: task.id,
+    message: "My proposed solution uses a local cache.",
+  };
+  await team("complete", submission, 403);
+  await candidate("complete", submission);
+  await candidate("complete", submission, 403);
+  const submitted = (await team()).entries.find((e) => e.id === id).stages[1];
+  assert.equal(
+    Date.parse(submitted.due) - Date.parse(submitted.completed),
+    5 * day,
+  );
+  const feedback = {
+    ...submission,
+    outcome: "Offer",
+    message: "Strong solution with clear caching tradeoffs.",
+  };
+  await candidate("evaluate", feedback, 403);
+  const higher = (await team()).entries.filter(
+    (e) =>
+      e.job === "sample-5" &&
+      e.rank > 0 &&
+      e.rank < model.entries.find((a) => a.id === id).rank,
+  );
+  assert.ok(higher.length);
+  await team("evaluate", feedback, 400);
+  await team("evaluate", {
+    ...feedback,
+    reasons: Object.fromEntries(
+      higher.map((e) => [
+        e.id,
+        "The work sample needs a clearer explanation of cache expiry.",
+      ]),
+    ),
+  });
+  assert.ok(
+    (await team()).entries.find((e) => e.id === higher[0].id).explanations
+      .length,
+  );
+  await team("invite", { ...invitation, stage: task.id }, 403);
+  const after = await candidate();
+  assert.equal(
+    after.entries.find((e) => e.id === id).stages[1].feedback,
+    feedback.message,
+  );
+  assert.deepEqual(after.stats, model.stats);
+  const appeal = {
+    id,
+    stage: task.id,
+    message: "The final paragraph discusses cache expiry.",
+  };
+  await team("stageReview", appeal, 403);
+  await candidate("stageReview", appeal);
+  await candidate("stageReview", appeal, 403);
+  await candidate("stageAnswer", appeal, 403);
+  await team("stageAnswer", {
+    ...appeal,
+    message: "We confirmed the expiry setting in the final paragraph.",
+  });
+  const reviewed = (await candidate()).entries.find((e) => e.id === id)
+    .stages[1];
+  assert.equal(reviewed.feedback, feedback.message);
+  assert.ok(reviewed.answered && reviewed.reviewDue);
+});
