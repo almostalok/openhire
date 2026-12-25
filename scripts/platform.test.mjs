@@ -235,3 +235,77 @@ test("Source controls enforce domain, freshness and canonical listing identity",
   await ops("unlist", feed);
   assert.equal((await user()).listings.length, 0);
 });
+test("Private rank sharing, explanations, expired access and resolution", async () => {
+  const j = (await team("publish", { ...job, title: "Reporting specialist" }))
+    .jobs[0];
+  const c = (await user()).credentials.find((r) => r.path === 1);
+  const e = (await user("apply", { id: j.id, credential: c.id })).entries.find(
+    (r) => r.job === j.id,
+  );
+  await assert.rejects(user("shareRank", { id: e.id, share: true }));
+  for (let i = 0; i < 9; i++) {
+    const id = "synthetic" + i,
+      score = i === 0 ? 95 : 70;
+    await db.query(
+      "insert into members(id,role,profile) values($1,'candidate','{}')",
+      [id],
+    );
+    await db.query("insert into credentials values($1,$1,$2)", [
+      id,
+      JSON.stringify({ ...c, id, score }),
+    ]);
+    await db.query("insert into applications values($1,$1,$2,$3)", [
+      id,
+      j.id,
+      JSON.stringify({ ...e, id, credential: id, scores: [score, null, null] }),
+    ]);
+  }
+  const visible = (
+    await user("shareRank", { id: e.id, share: true })
+  ).entries.find((r) => r.id === e.id);
+  assert.match(visible.sharedRank, /2 of 10/);
+  const record = (await user()).credentials.find((r) => r.id === c.id);
+  assert.equal(record.dimensions.length, 4);
+  assert.equal(record.dimensions[0].count, 10);
+  assert.equal(record.average, visible.average);
+  assert.equal(record.rank, 2);
+  await user("market", { id: c.id, share: false });
+  assert.ok(!(await team()).entries.find((r) => r.id === e.id).sharedRank);
+  const decision = {
+    id: e.id,
+    status: "Shortlisted",
+    message: "Good reconciliation of daily totals.",
+    ratings: [80, null],
+  };
+  await assert.rejects(team("decision", decision));
+  await team("decision", {
+    ...decision,
+    reasons: {
+      synthetic0:
+        "Add an example showing how duplicate transactions are reconciled.",
+    },
+  });
+  assert.equal(
+    (await team()).entries.find((r) => r.id === "synthetic0").explanations
+      .length,
+    1,
+  );
+  await user("review", {
+    id: e.id,
+    message: "Please check the daily totals on the final page.",
+  });
+  await db.query(
+    "update members set trial='2020-01-01T00:00:00.000Z' where id=$1",
+    [employer],
+  );
+  await db.query("update workspaces set state=state-'until' where member=$1", [
+    employer,
+  ]);
+  await assert.rejects(team("publish", job));
+  assert.ok((await user()).jobs.find((r) => r.id === j.id).closed);
+  await team("answer", {
+    id: e.id,
+    message: "We checked the final page and confirmed the totals.",
+  });
+  assert.ok((await user()).entries.find((r) => r.id === e.id).answered);
+});
