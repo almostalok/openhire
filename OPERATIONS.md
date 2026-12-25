@@ -11,3 +11,18 @@ Follow [README](README.md) to build and start the app. Use two browser profiles 
 5. After shortlisting, schedule an interview, request a new time, confirm and export the calendar file. Complete an assignment, give feedback, dispute that round and respond. Screening has a seven-day deadline. Completed rounds and factual reviews have five days. Check the employer queue, hiring metrics, in-app notices and public rolling 90-day record.
 6. Verify trial expiry with a disposable database. An employer should still be able to resolve interviews and reviews. New intake requires current access. The initial proposed active role limits are 3, 10 and 30 for Starter, Growth and Scale respectively. No currency prices are hard-coded.
 
+## Operator setup
+
+Use environment variables on the API process and restart after changes. Keep provider secrets outside the repository. Create separate personal operator accounts. Copy account IDs from Profile and supply comma-separated IDs for only the relevant duties. Demo users cannot be operators.
+
+| Variable | Scope |
+| --- | --- |
+| OH_ASSESSMENT_IDS | Grade other candidates’ samples and resolve disputes |
+| OH_VERIFICATION_IDS | Check an employer’s submitted proof and document a decision |
+| OH_BILLING_IDS | Confirm independently reconciled payment references and set expiry |
+| OH_SOURCE_IDS | Import authorized listing batches and remove sources |
+| OH_SUPPORT_IDS | Retry failed notifications |
+| OH_REQUIRE_VERIFICATION | Set to 1 to require organization approval for new postings |
+| OH_DEMO | Set to 0 to suppress sample accounts and sample-result sharing |
+| OH_VALIDATED_PATHS | Leave unset until calibration. Only enable independently validated paths by index, starting at 0 for development, then analytics, business analysis, marketing and sales. Analytics uses entry-v2 and the others use entry-v1 |
+
