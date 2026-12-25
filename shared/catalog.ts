@@ -336,3 +336,10 @@ export const empty: Model = {
   stats: [],
 };
 export const day = 86400000;
+export function validUntil(taken: string) {
+  const d = new Date(taken);
+  const m = d.getUTCMonth();
+  d.setUTCFullYear(d.getUTCFullYear() + 1);
+  if (d.getUTCMonth() !== m) d.setUTCDate(0);
+  return d;
+}
