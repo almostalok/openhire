@@ -85,3 +85,8 @@ export async function notify(
     [id, member, kind],
   );
 }
+export function limitFor(state: Workspace) {
+  return state.plan && state.until && Date.parse(state.until) > Date.now()
+    ? state.limit || 3
+    : 3;
+}
