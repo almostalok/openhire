@@ -159,3 +159,29 @@ export async function billingEvent(req: any) {
   });
   return { received: true };
 }
+export async function documentAction(me: Me, b: any) {
+  check(me.role === "candidate" && !me.demo);
+  const bytes = Buffer.from(
+    typeof b.content === "string" ? b.content : "",
+    "base64",
+  );
+  check(
+    bytes.length <= 5 * 1024 * 1024 &&
+      bytes.subarray(0, 5).toString() === "%PDF-",
+    "Upload a PDF up to 5 MB.",
+  );
+  const id = randomUUID();
+  await transact(async (q) => {
+    await q("select id from members where id=$1 for update", [me.id]);
+    await q("insert into documents values ($1,$2,$3,$4,now())", [
+      id,
+      me.id,
+      "Resume.pdf",
+      bytes,
+    ]);
+    await q(
+      "insert into events(member,kind,record) values ($1,'document',$2)",
+      [me.id, id],
+    );
+  });
+}
