@@ -42,3 +42,7 @@ Before a public pilot, validate the five assessment banks and review capacity, r
 
 Deploy behind HTTPS with provider credentials managed separately. Validate account recovery, rate limits, privacy procedures, accessibility, load and rollback. Test a PostgreSQL custom-format backup with pg_dump and restore with pg_restore into a disposable empty database. Compare application, document and decision event counts and replay an appeal before approving recovery. No real deployment, partner inventory, assessment validation or recovery drill is implied by local test results.
 
+## Public mode
+
+Use OH_PUBLIC_DEPLOYMENT=1 behind a local HTTPS reverse proxy that overwrites forwarded client addresses. It enables secure cookies and refuses to start without DATABASE_URL, OH_PUBLIC_URL starting with https, OH_DEMO=0 and OH_REQUIRE_VERIFICATION=1. The API listens on loopback. Monitor GET /health/ready for database availability. Login, registration and confirmation each allow 20 requests per client IP per minute. Review limits for shared networks before rollout.
+
