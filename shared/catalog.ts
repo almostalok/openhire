@@ -281,3 +281,8 @@ export type Model = {
   results: SkillResult[];
   stats: (Comparison & { path: number })[];
 };
+export function money(amount: number, intern = false) {
+  return intern
+    ? "₹" + (amount * 1000).toLocaleString("en-IN")
+    : "₹" + amount + "L";
+}
