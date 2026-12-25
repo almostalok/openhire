@@ -49,3 +49,22 @@ export function scopes(me: Me) {
             .includes(me.id),
       );
 }
+export async function workspace(
+  q: Query,
+  id: string,
+  lock = false,
+): Promise<Workspace> {
+  if (lock)
+    await q("insert into workspaces values ($1,'{}') on conflict do nothing", [
+      id,
+    ]);
+  return (
+    (
+      await q(
+        "select state from workspaces where member=$1" +
+          (lock ? " for update" : ""),
+        [id],
+      )
+    )[0]?.state || {}
+  );
+}
