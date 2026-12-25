@@ -343,3 +343,100 @@ export function validUntil(taken: string) {
   if (d.getUTCMonth() !== m) d.setUTCDate(0);
   return d;
 }
+export function best(results: SkillResult[], path: number, now = Date.now()) {
+  return results
+    .filter((r) => r.path === path && +validUntil(r.taken) > now)
+    .sort((a, b) => b.score - a.score)[0];
+}
+export const tests = [
+  [
+    [
+      "Which value does [2, 3, 4].filter(n => n > 2).length return?",
+      "1",
+      "2",
+      "3",
+    ],
+    ["Which array method creates a transformed copy?", "map", "push", "pop"],
+    ["Which check matches only the number 0?", "!x", "x == 0", "x === 0"],
+  ],
+  [
+    [
+      "Which clause filters groups after aggregation?",
+      "WHERE",
+      "HAVING",
+      "ORDER BY",
+    ],
+    [
+      "Which expression counts rows including null values?",
+      "COUNT(*)",
+      "COUNT(price)",
+      "SUM(price)",
+    ],
+    [
+      "Which join retains unmatched rows from the left table?",
+      "INNER JOIN",
+      "CROSS JOIN",
+      "LEFT JOIN",
+    ],
+  ],
+  [
+    [
+      "Which requirement can be tested directly?",
+      "Load quickly",
+      "Show results within 2 seconds",
+      "Feel modern",
+    ],
+    [
+      "Two teams disagree on a policy. What should you identify first?",
+      "Decision owner and business goal",
+      "UI colours",
+      "Deployment date",
+    ],
+    [
+      "Which item captures an expected outcome?",
+      "Status meeting",
+      "Budget",
+      "Acceptance criterion",
+    ],
+  ],
+  [
+    [
+      "A campaign costs ₹600 and brings in 12 customers. Cost per customer?",
+      "₹12",
+      "₹50",
+      "₹72",
+    ],
+    [
+      "40 signups from 800 visits gives what conversion rate?",
+      "5%",
+      "2%",
+      "20%",
+    ],
+    [
+      "Which test isolates the effect of a new headline?",
+      "Change the whole design",
+      "Compare unrelated campaigns",
+      "Randomize the headline only",
+    ],
+  ],
+  [
+    [
+      "A customer asks for a follow-up next Monday. What should be recorded?",
+      "Closed won",
+      "A dated follow-up task",
+      "Disqualified",
+    ],
+    [
+      "Which question opens a discovery call?",
+      "What problem are you solving?",
+      "Can you pay today?",
+      "Are we done?",
+    ],
+    [
+      "Which is a clear next step?",
+      "Stay in touch",
+      "Review later",
+      "Agree on a demo time",
+    ],
+  ],
+];
