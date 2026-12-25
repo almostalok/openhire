@@ -57,3 +57,54 @@ test("Readiness checks the database, and repeated confirmation requests are thro
   for (let i = 0; i < 20; i++) await client()("confirmMail", {}, 401);
   await client()("confirmMail", {}, 429);
 });
+test("Coaching is candidate-only and private practice cannot change a score or an application", async () => {
+  const user = client(),
+    team = client();
+  const question = { mode: "chat", question: "What should I learn next?" };
+  await user("coach", question, 401);
+  const p = {
+    name: "Fictional Candidate",
+    years: 0,
+    pay: 0,
+    skills: "SQL",
+    project: "Wrote a weekly sales query.",
+  };
+  const start = await user("register", {
+    role: "candidate",
+    profile: p,
+    email: "private@example.org",
+    password: "fictional candidate",
+  });
+  const local = await user("coach", question);
+  assert.match(local.answer, /Spreadsheets/);
+  assert.equal(local.source, "Local");
+  assert.match(
+    (await user("coach", { ...question, question: "Why was I rejected?" }))
+      .answer,
+    /no recorded/,
+  );
+  assert.equal(
+    (await user("coach", { ...question, cloud: true })).fallback,
+    true,
+  );
+  await user(
+    "coach",
+    { ...question, cloud: true, question: "My number is 9876543210" },
+    400,
+  );
+  for (let turn = 0; turn < 3; turn++)
+    await user("coach", {
+      turn,
+      mode: "interview",
+      question: "I built a spreadsheet and tested totals.",
+    });
+  const end = await user("practice", { path: 1 });
+  assert.equal(end.practice.length, 1);
+  assert.deepEqual(end.results, start.results);
+  assert.deepEqual(end.entries, start.entries);
+  assert.deepEqual(end.stats, start.stats);
+  assert.deepEqual(end.me.profile, start.me.profile);
+  const recruiter = await team("demo", { role: "employer" });
+  assert.deepEqual(recruiter.practice, []);
+  await team("coach", question, 403);
+});
