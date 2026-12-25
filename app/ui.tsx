@@ -186,3 +186,14 @@ export function Input({
     </label>
   );
 }
+export function Note({
+  title,
+  ...props
+}: { title: string } & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <label>
+      {title}
+      <textarea required minLength={12} maxLength={800} {...props} />
+    </label>
+  );
+}
