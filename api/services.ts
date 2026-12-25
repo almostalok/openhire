@@ -199,3 +199,72 @@ export async function download(me: Me, id: string, res: any) {
   res.setHeader("Content-Type", "application/pdf");
   res.end(Buffer.from(r.content));
 }
+export async function scheduled() {
+  await query("delete from auth_limits where expires<=now()");
+  await query(
+    "delete from mail_codes where sent < now()-interval '10 minutes'",
+  );
+  const applications = await query(
+    "select a.id,a.member,a.data,j.owner from applications a join jobs j on j.id=a.job",
+  );
+  for (const a of applications) {
+    const due = nextDue(a.data);
+    if (!due || Date.parse(due) > Date.now() + day) continue;
+    const overdue = Date.parse(due) < Date.now();
+    for (const user of overdue ? [a.owner, a.member] : [a.owner]) {
+      await notify(
+        query,
+        user,
+        overdue ? "Response overdue" : "Response due within 24 hours",
+        a.id + "-" + user + "-" + due + "-" + overdue,
+      );
+    }
+  }
+  for (const c of await query(
+    "select id,member,data from credentials where data->>'status' in ('Pending','Disputed') and data->>'due'<=$1",
+    [now()],
+  )) {
+    await notify(
+      query,
+      c.member,
+      "Assessment review still pending",
+      c.id + c.data.due,
+    );
+  }
+  const smtp = env.OH_SMTP_URL;
+  if (!smtp || !env.OH_MAIL_FROM) return;
+  const transport = nodemailer.createTransport(smtp);
+  for (let n = 0; n < 20; n++) {
+    const record = await transact(async (q) => {
+      const [row] = await q(
+        "select n.id,n.tries,m.email from notices n join members m on m.id=n.member join workspaces w on w.member=n.member where n.state='waiting' and n.retry<=now() and w.state->>'emailAlerts'='true' and w.state->>'emailVerified'='true' and not n.seen and not m.demo order by n.created limit 1 for update of n skip locked",
+      );
+      if (row)
+        await q(
+          "update notices set retry=now()+interval '10 minutes',tries=tries+1 where id=$1",
+          [row.id],
+        );
+      return row;
+    });
+    if (!record) break;
+    try {
+      await transport.sendMail({
+        from: env.OH_MAIL_FROM,
+        to: record.email,
+        subject: "Open Hire update",
+        text: "Sign in to Open Hire to review a new account update.",
+        messageId:
+          "<" +
+          Buffer.from(record.id).toString("base64url") +
+          "@openhire.local>",
+      });
+      await query("update notices set state='sent' where id=$1", [record.id]);
+    } catch {
+      await query("update notices set state=$2,retry=$3 where id=$1", [
+        record.id,
+        record.tries >= 3 ? "failed" : "waiting",
+        new Date(Date.now() + 60000 * 2 ** record.tries).toISOString(),
+      ]);
+    }
+  }
+}
