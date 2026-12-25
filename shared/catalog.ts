@@ -177,3 +177,29 @@ export function preferencesFor(p: Profile): Preferences {
   };
 }
 // Preferences change display order only. They are never hiring evidence.
+export function sortRoles(
+  jobs: Job[],
+  prefs: Preferences,
+  applied: string[] = [],
+) {
+  function priority(j: Job) {
+    return (
+      (j.sample ? 0 : 16) +
+      (applied.includes(j.id) ? 0 : 8) +
+      (j.path === prefs.path ? 4 : 0) +
+      (prefs.kind === (j.intern ? "Internship" : "Full-time") ? 2 : 0) +
+      (prefs.mode === j.mode ? 1 : 0)
+    );
+  }
+  return [...jobs].sort((a, b) => priority(b) - priority(a));
+}
+export type Me = {
+  id: string;
+  email: string;
+  company: string;
+  role: "candidate" | "employer";
+  profile: Profile;
+  trial: string;
+  demo: boolean;
+};
+export type Comparison = { count: number; rank: number; average?: number };
