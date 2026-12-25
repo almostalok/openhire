@@ -50,3 +50,37 @@ export function RecordCard({ j }: { j: Job }) {
     </section>
   );
 }
+export function Changes({ j, e }: { j: Job; e?: Entry }) {
+  const changes = j.revisions?.slice(e?.revision ?? 0) ?? [];
+  if (!changes.length) return null;
+  return (
+    <section className="inset stack changes">
+      <b>
+        <History /> Criteria changed{e ? " since you applied" : ""}
+      </b>
+      {changes.map((v, i) => (
+        <div key={i}>
+          <small>{date(v.at)}</small>
+          <p>{v.reason}</p>
+          {j.skills.map(
+            (s, k) =>
+              v.before[k] !== v.after[k] && (
+                <div className="between" key={s}>
+                  <span>{s}</span>
+                  <b>
+                    {v.before[k]}% → {v.after[k]}%
+                  </b>
+                </div>
+              ),
+          )}
+        </div>
+      ))}
+      {e && (
+        <small>
+          Your current score and standing use the latest weights. Your response
+          deadline stays the same.
+        </small>
+      )}
+    </section>
+  );
+}
