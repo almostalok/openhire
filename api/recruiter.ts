@@ -101,3 +101,61 @@ export async function assistant(me: Me, b: any) {
     source: b.cloud ? "Local · AI unavailable" : "Local",
   };
 }
+export async function explainSelection(q: Query, a: any, b: any, me: Me) {
+  const rows = await q(
+    "select id,member,data from applications where job=$1 and data->>'withdrawn' is null for update",
+    [a.job],
+  );
+  const pool = rows.map((r) => ({
+    ...r,
+    ...grade(r.data.scores, a.vacancy.weights),
+  }));
+  const selected = pool.find((r) => r.id === a.id);
+  const comparable = pool.filter(
+    (r) =>
+      r.score !== null &&
+      !!r.data.credential === !!a.data.credential &&
+      r.data.scores.every(
+        (s: any, i: number) => (s == null) === (a.data.scores[i] == null),
+      ),
+  );
+  const skipped = comparable.filter(
+    (r) =>
+      (b.outcome === "Offer"
+        ? r.data.status === "Shortlisted" &&
+          !["Declined", "Offer"].includes(r.data.stages?.at(-1)?.outcome)
+        : r.data.status === "Submitted") &&
+      r.score > selected.score &&
+      selected.score !== null,
+  );
+  if (comparable.length >= 10)
+    for (const r of skipped) {
+      const why = parse(z.string().trim().min(12).max(600), b.reasons?.[r.id]);
+      check(
+        !/candidate\s+[a-z0-9]+|@|https?:/i.test(why),
+        "Keep other applicants anonymous.",
+      );
+      r.data.explanations = [...(r.data.explanations || []), why];
+      await q("update applications set data=$1 where id=$2", [
+        JSON.stringify(r.data),
+        r.id,
+      ]);
+      await notify(q, r.member, "Private screening feedback available");
+    }
+  await q(
+    "insert into events(member,kind,record,details) values ($1,'selection',$2,$3)",
+    [
+      me.id,
+      a.id,
+      JSON.stringify({
+        weights: a.vacancy.weights,
+        pool: pool.map((r) => ({
+          id: r.id,
+          score: r.score,
+          coverage: r.coverage,
+          status: r.data.status,
+        })),
+      }),
+    ],
+  );
+}
