@@ -139,3 +139,10 @@ export const scenarios = [
   "Clicks doubled but signups stayed flat. What would you measure before changing the campaign?",
   "A prospect likes the product but says the timing is wrong. How would you respond and follow up?",
 ];
+export function interview(path: number) {
+  return [
+    "Walk me through one project. What problem did you own and what did you do?",
+    scenarios[path],
+    "What evidence showed whether your approach worked? What would you change next time?",
+  ];
+}
