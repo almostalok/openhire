@@ -185,3 +185,17 @@ export async function documentAction(me: Me, b: any) {
     );
   });
 }
+export async function download(me: Me, id: string, res: any) {
+  const [r] = await query(
+    "select d.content from applications a join jobs j on a.job=j.id join documents d on d.id=a.data->>'documentId' and d.member=a.member where a.id=$1 and (a.member=$2 or (j.owner=$2 and a.data->>'status'='Shortlisted' and a.data->>'withdrawn' is null))",
+    [id, me.id],
+  );
+  check(r);
+  await query(
+    "insert into events(member,kind,record) values($1,'download',$2)",
+    [me.id, id],
+  );
+  res.setHeader("Content-Disposition", 'attachment; filename="Resume.pdf"');
+  res.setHeader("Content-Type", "application/pdf");
+  res.end(Buffer.from(r.content));
+}
