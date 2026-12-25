@@ -106,3 +106,7 @@ export const date = (s: string | number) =>
     year: "numeric",
     timeZone: "Asia/Kolkata",
   });
+export function age(j: Job) {
+  const n = Math.floor((Date.now() - Date.parse(j.posted)) / day);
+  return n <= 0 ? "Today" : n === 1 ? "Yesterday" : n + " days ago";
+}
