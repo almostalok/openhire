@@ -85,3 +85,33 @@ before(async () => {
   });
 });
 after(() => db.closeDb());
+test("Email reminders require a confirmed address and explicit opt-in", async () => {
+  await assert.rejects(user("alerts", { enabled: true }));
+  await assert.rejects(user("confirmMail"));
+  const original = mailer.createTransport;
+  let code;
+  try {
+    mailer.createTransport = () => ({
+      sendMail: async ({ text }) => {
+        code = text.match(/[a-f0-9]{16}/)[0];
+      },
+    });
+    process.env.OH_SMTP_URL = "smtp://example.invalid";
+    process.env.OH_MAIL_FROM = "test@example.invalid";
+    await user("confirmMail");
+    assert.ok(code);
+    await assert.rejects(user("confirmMail"));
+    await assert.rejects(user("confirmMail", { code: "wrong" }));
+    const confirmed = await user("confirmMail", { code });
+    assert.equal(confirmed.workspace.emailVerified, true);
+    assert.ok(!confirmed.workspace.emailAlerts);
+    await assert.rejects(user("confirmMail", { code }));
+    assert.equal(
+      (await user("alerts", { enabled: true })).workspace.emailAlerts,
+      true,
+    );
+  } finally {
+    process.env.OH_SMTP_URL = "";
+    mailer.createTransport = original;
+  }
+});
