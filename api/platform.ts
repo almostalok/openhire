@@ -601,3 +601,19 @@ export async function credentialsFor(
     )
   ).map((r) => r.data);
 }
+export async function checkCapacity(q: Query, me: Me) {
+  const w = await workspace(q, me.id, true);
+  check(
+    me.demo || closes(me.trial, w) > now(),
+    "Trial ended. Resolve existing applications or renew.",
+  );
+  check(
+    me.demo || process.env.OH_REQUIRE_VERIFICATION !== "1" || w.verified,
+    "Verify your organization before posting.",
+  );
+  const [r] = await q(
+    "select count(*) n from jobs where owner=$1 and coalesce(job->>'paused','false')='false'",
+    [me.id],
+  );
+  check(me.demo || +r.n < limitFor(w), "Active vacancy limit reached.");
+}
