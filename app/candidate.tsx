@@ -661,3 +661,194 @@ export function Discover({ saved }: { saved: boolean }) {
     </section>
   );
 }
+export function Details({ j }: { j: Job }) {
+  const { data, open, run, go, busy } = useApp();
+  const me = data.me,
+    applied = data.entries.find((e) => e.job === j.id),
+    sample = j.sample && me && !me.demo;
+  const result = data.sampleSharing ? best(data.results, j.path) : undefined;
+  const [confirm, set] = useState(false);
+  const [share, consent] = useState(false);
+  const [credential, pick] = useState(""),
+    [document, attach] = useState(false);
+  const options =
+    data.credentials?.filter((c) => c.path === j.path && active(c)) ?? [];
+  const minimum = j.intern ? data.workspace?.stipend : me?.profile.pay;
+  return (
+    <Sheet close={() => open(null)}>
+      <div className="roleHead">
+        <Heading j={j} />
+        <div className="roleFacts">
+          <span>{range(j)}</span>
+          <span>{j.experience}</span>
+          <span>{j.intern ? "Internship" : "Full-time"}</span>
+        </div>
+      </div>
+      {confirm ? (
+        <>
+          <h2>Review application</h2>
+          <div className="inset stack">
+            <h3>Anonymous profile</h3>
+            {me!.profile.skills} · {me!.profile.years} yrs
+            <p>{me!.profile.project}</p>
+            <small>
+              {credential
+                ? "Verified result shared"
+                : result && share
+                  ? j.skills[0] + " check · " + result.score + "/100"
+                  : "No Passport score shared"}{" "}
+              ·{" "}
+              {!minimum
+                ? "No budget preference"
+                : minimum <= j.high
+                  ? "Within budget"
+                  : "Above budget"}
+            </small>
+          </div>
+          {!!options.length && (
+            <label>
+              Verified evidence
+              <select
+                value={credential}
+                onChange={(ev) => {
+                  pick(ev.target.value);
+                  consent(false);
+                }}
+              >
+                <option value="">Do not share</option>
+                {options.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {j.skills[0]} · {c.score}/100 · {date(c.taken)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {data.documentName && (
+            <label className="agree">
+              <input
+                type="checkbox"
+                checked={document}
+                onChange={(ev) => attach(ev.target.checked)}
+              />
+              Release my original PDF only after shortlisting
+            </label>
+          )}
+          {result && !credential && (
+            <label className="agree">
+              <input
+                type="checkbox"
+                checked={share}
+                onChange={(ev) => consent(ev.target.checked)}
+              />
+              Share my sample {j.skills[0]} result ({result.score}/100) for this
+              application
+            </label>
+          )}
+          <p>
+            Only this preview goes to {j.company}. Your name and email unlock if
+            shortlisted. Feedback is due by {date(Date.now() + 7 * day)}.
+          </p>
+          <button
+            className="black big"
+            disabled={busy}
+            onClick={async () => {
+              if (
+                await run("apply", {
+                  id: j.id,
+                  share,
+                  credential,
+                  document,
+                  resultTaken: result?.taken,
+                  profileVersion: data.workspace?.version ?? 0,
+                  revision: j.revisions?.length ?? 0,
+                })
+              )
+                go("tracker");
+            }}
+          >
+            Submit application <ArrowRight />
+          </button>
+          <button onClick={() => set(false)}>Back to role</button>
+        </>
+      ) : (
+        <>
+          <div className="roleBody">
+            <section className="stack">
+              {j.lead && (
+                <div className="row">
+                  <b>{j.lead}</b>
+                  <small>
+                    {j.position} · {j.company}
+                  </small>
+                </div>
+              )}
+              {j.sample && (
+                <div className="row lead compact">
+                  <Photo index={j.mark} />
+                  {leads[j.mark % 4]} is hiring at {j.company}
+                </div>
+              )}
+              <p>{j.description}</p>
+              <small>
+                {j.verified
+                  ? "Verified organization"
+                  : j.sample
+                    ? "Sample organization"
+                    : "Organization verification pending"}
+              </small>
+              <div className="inset stack">
+                <h3>
+                  {range(j)} {j.intern ? "stipend" : "fixed"}
+                </h3>
+                <div className="between">
+                  <span>Target bonus</span>
+                  <b>{j.bonus ? money(j.bonus, j.intern) : "None"}</b>
+                </div>
+                <div>
+                  Variable pay ·{" "}
+                  {j.variable ? money(j.variable, j.intern) : "None"}
+                </div>
+                <div>Benefits · {j.benefits}</div>
+                <div>Service bond · {j.bond}</div>
+                <div>Experience · {j.experience}</div>
+              </div>
+            </section>
+            <section className="stack">
+              <Criteria j={j} />
+              <Changes j={j} />
+              <RecordCard j={j} />
+            </section>
+          </div>
+          <small>
+            <Clock3 /> Screening feedback within 7 calendar days
+          </small>
+          {j.sample && (
+            <small className="notice">
+              Fictional role. Applications stay in the shared demo.{" "}
+              {sample ? "Opening the demo signs you out." : ""}
+            </small>
+          )}
+          {applied ? (
+            <button className="black" onClick={() => go("tracker")}>
+              View application
+            </button>
+          ) : !me || sample ? (
+            <button
+              className="black big"
+              onClick={() =>
+                j.sample ? run("demo", { role: "candidate" }) : go("join")
+              }
+            >
+              {j.sample ? "Explore candidate demo" : "Create profile"}
+            </button>
+          ) : (
+            <button className="black big" onClick={() => set(true)}>
+              Review & apply <ArrowRight />
+            </button>
+          )}
+        </>
+      )}
+    </Sheet>
+  );
+}
