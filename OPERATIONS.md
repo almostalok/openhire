@@ -26,3 +26,11 @@ Use environment variables on the API process and restart after changes. Keep pro
 | OH_DEMO | Set to 0 to suppress sample accounts and sample-result sharing |
 | OH_VALIDATED_PATHS | Leave unset until calibration. Only enable independently validated paths by index, starting at 0 for development, then analytics, business analysis, marketing and sales. Analytics uses entry-v2 and the others use entry-v1 |
 
+## Services
+
+- Set DATABASE_URL for dedicated PostgreSQL. The API creates missing tables on startup. The embedded worker checks deadlines every minute. For a separate PostgreSQL worker, set OH_WORKER=external in the API and run `pnpm.cmd worker` against the same database. Use one scheduler. Local PGlite requires one API process and its embedded worker.
+- Email delivery needs OH_SMTP_URL and OH_MAIL_FROM. Users request a single-use code, confirm it within ten minutes and enable reminders. Mail carries a generic alert. Review delivery failures in the support queue. Without SMTP use in-app notices.
+- Configure Stripe test mode with STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, OH_PUBLIC_URL, OH_PRICE_STARTER, OH_PRICE_GROWTH and OH_PRICE_SCALE. Route signed customer.subscription events to /api/billingEvent. Exercise renewal, cancellation, repeated delivery and a failed payment before enabling live billing. Manual activation requires a verified organization, matching requested plan, unique payment reference and future expiry.
+- Set OH_AUTHORIZED_FEEDS to a JSON array of objects with source, url, domain and permission. The permission field records the license reference. Obtain authorization separately. Each HTTPS endpoint returns a JSON array of up to 500 items with company, title, city, mode, url and expires (UTC ISO date), plus optional pay and eligibility. Links must use the configured domain. Refresh runs every six hours. Listings expire at the supplied time or after seven days without refresh. Remove revoked sources from configuration and unlist them. External applications leave Open Hire and have no platform ranking or feedback guarantee.
+- Set OH_AI=off for fully local checks. See [README](README.md) for optional model setup. AI drafts never submit a hiring decision. The PWA provides an offline fallback. Submissions require connectivity.
+
