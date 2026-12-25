@@ -377,3 +377,48 @@ function FeedForm() {
     </>
   );
 }
+export function Partners() {
+  const { data } = useApp(),
+    [q, set] = useState("");
+  if (!data.listings?.length) return null;
+  const items = data.listings.filter((i) =>
+    [i.title, i.city, i.company, i.mode]
+      .join(" ")
+      .toLowerCase()
+      .includes(q.trim().toLowerCase()),
+  );
+  return (
+    <details className="panel">
+      <summary>Partner roles · {data.listings.length}</summary>
+      <div className="stack">
+        <input
+          type="search"
+          placeholder="Search partner roles"
+          value={q}
+          onChange={(e) => set(e.target.value)}
+        />
+        <small>
+          Apply directly on the employer’s site. External visits do not create
+          Open Hire ranks, deadlines or feedback commitments.
+        </small>
+        {items.map((i) => (
+          <div key={i.id} className="inset stack">
+            <b>
+              {i.title} · {i.company}
+            </b>
+            <p>
+              {i.city} · {i.mode} · {i.pay || "Pay undisclosed"}
+            </p>
+            <p>{i.eligibility || "Eligibility undisclosed"}</p>
+            <small>
+              {i.source} · Checked {date(i.checked)} · Expires {date(i.expires)}
+            </small>
+            <a href={i.url} target="_blank" rel="noreferrer">
+              Apply on employer site ↗
+            </a>
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
