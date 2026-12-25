@@ -636,3 +636,193 @@ const employer = [
   ["post", "Post a job", Plus],
   ["profile", "Account", UserRound],
 ] as const;
+function Workspace({
+  screen,
+  screenFocus,
+}: {
+  screen: string;
+  screenFocus: string;
+}) {
+  const [target, select] = useState({ id: "", version: 0 });
+  const {
+    data: { me, entries, saved },
+    go,
+    run,
+    busy,
+  } = useApp();
+  if (!me) return null;
+  const team = me.role === "employer";
+  return (
+    <main className={team ? "workspace talent hiring" : "workspace talent"}>
+      <header>
+        {team ? <Logo /> : <Wordmark />}
+        <nav aria-label="Main">
+          {(team ? employer : candidate).map(([s, t, I]) => (
+            <button
+              key={s}
+              aria-current={s === screen ? "page" : undefined}
+              className={s === screen ? "active" : ""}
+              onClick={() => {
+                select({ id: "", version: target.version + 1 });
+                go(s);
+              }}
+            >
+              <I />
+              {t}
+            </button>
+          ))}
+        </nav>
+        <div className="row">
+          <Updates
+            visit={(e) => {
+              select({ id: e.id, version: target.version + 1 });
+              go(team ? "work" : "tracker");
+            }}
+          />
+          <button
+            aria-label="Refresh data"
+            disabled={busy}
+            className="circle refresh"
+            onClick={() => run("state")}
+          >
+            <RefreshCw />
+          </button>
+          <button
+            className="white who"
+            aria-label={
+              team ? undefined : "Open profile for " + me.profile.name
+            }
+            onClick={() => go("profile")}
+          >
+            {!team && (
+              <span className="initials">
+                {me.profile.name
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((v) => v[0])
+                  .join("")
+                  .toUpperCase()}
+              </span>
+            )}
+            <span>
+              {me.demo ? "Demo · " : ""}
+              {team ? me.company : me.profile.name.split(" ")[0]}
+            </span>
+          </button>
+        </div>
+      </header>
+      {screen === "profile" ? (
+        <section className="desk identity">
+          <aside className="idCover stack">
+            <small>
+              {team ? "EMPLOYER / WORKSPACE" : "CANDIDATE / PRIVATE"}
+            </small>
+            <span aria-hidden="true">
+              {(team ? me.company : me.profile.name).slice(0, 1).toUpperCase()}
+            </span>
+            <h1>{team ? me.company : me.profile.name}</h1>
+            <p>{me.email}</p>
+            <button
+              className="white"
+              onClick={() => go(team ? "work" : "passport")}
+            >
+              {team ? "Review applicants" : "Skills Passport"} <ArrowUpRight />
+            </button>
+          </aside>
+          <div className="panel stack">
+            <h2>{team ? "Company account" : "Your profile"}</h2>
+            {me.demo ? (
+              <>
+                <p>
+                  Shared local demo with fictional data. Only enter sample
+                  information.
+                </p>
+                <button
+                  className="white"
+                  onClick={() =>
+                    run("demo", { role: team ? "candidate" : "employer" })
+                  }
+                >
+                  Switch to {team ? "candidate" : "employer"} demo
+                </button>
+              </>
+            ) : team ? (
+              <p>
+                {Date.parse(me.trial) <= Date.now()
+                  ? "Trial ended · Existing cases only"
+                  : "Trial ends " +
+                    new Date(me.trial).toLocaleDateString("en-IN", {
+                      timeZone: "Asia/Kolkata",
+                    })}
+              </p>
+            ) : null}
+            {!team && (
+              <>
+                <small className="eyebrow">Your job preferences</small>
+                <h3>{paths[preferencesFor(me.profile).path]}</h3>
+                <p>
+                  {preferencesFor(me.profile).mode === "Any"
+                    ? "Any location"
+                    : preferencesFor(me.profile).mode}{" "}
+                  ·{" "}
+                  {preferencesFor(me.profile).kind === "Both"
+                    ? "Full-time and internships"
+                    : preferencesFor(me.profile).kind}
+                </p>
+                <div className="inset stack">
+                  <b>What recruiters see</b>
+                  <small>
+                    Your name and contact details stay hidden during initial
+                    screening.
+                  </small>
+                  <div className="chips">
+                    {me.profile.skills.split(",").map((s, i) => (
+                      <span key={i}>{s.trim()}</span>
+                    ))}
+                  </div>
+                  <p>{me.profile.project}</p>
+                </div>
+                <div className="pair">
+                  <button className="white" onClick={() => go("saved")}>
+                    {saved.length} saved
+                  </button>
+                  <button className="white" onClick={() => go("tracker")}>
+                    {entries.length} applied
+                  </button>
+                </div>
+                {!me.demo && (
+                  <button className="white" onClick={() => go("edit")}>
+                    Edit profile & preferences
+                  </button>
+                )}
+              </>
+            )}
+            <AccountTools />
+            <button className="black" onClick={() => run("logout")}>
+              <LogOut /> Log out
+            </button>
+          </div>
+        </section>
+      ) : team ? (
+        screen === "post" ? (
+          <PostJob />
+        ) : (
+          <Applicants key={target.version} target={target.id} />
+        )
+      ) : screen === "leaderboard" ? (
+        <Rankings focus={screenFocus} />
+      ) : screen === "coach" ? (
+        <CareerCoach prompt={screenFocus} />
+      ) : screen === "tracker" ? (
+        <Tracker
+          key={target.version + screenFocus}
+          target={entries.find((e) => e.job === screenFocus)?.id ?? target.id}
+        />
+      ) : screen === "passport" ? (
+        <Passport />
+      ) : (
+        <Discover key={screen} saved={screen === "saved"} />
+      )}
+    </main>
+  );
+}
