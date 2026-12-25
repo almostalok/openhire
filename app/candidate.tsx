@@ -1106,3 +1106,149 @@ export function Deadline({ due }: { due: string }) {
     </small>
   );
 }
+export function Passport() {
+  const { data, run, busy, go } = useApp();
+  const [path, choose] = useState(-1),
+    [practice, set] = useState(false),
+    [result, finish] = useState(-1);
+  function begin(i: number, p: boolean) {
+    choose(i);
+    set(p);
+    finish(-1);
+  }
+  return (
+    <section className="desk passportPage">
+      <div className="pageTitle">
+        <h1>Skills Passport</h1>
+        <small>
+          <EyeOff /> Private until shared
+        </small>
+      </div>
+      <div className="passCover">
+        <div>
+          <small>OPEN HIRE / SKILLS RECORD</small>
+          <h2>{data.me!.profile.name}</h2>
+          <span>{paths[preferencesFor(data.me!.profile).path]}</span>
+        </div>
+        <div>
+          <strong>{data.credentials?.filter(active).length ?? 0}</strong> Active
+          credentials
+        </div>
+        <div>
+          <strong>{data.practice?.length ?? 0}</strong> Recent practices
+        </div>
+      </div>
+      <p>
+        Explore five career paths. These short sample checks demonstrate
+        scoring. They aren’t verified credentials. Practice stays private.
+      </p>
+      <div className="pathGrid">
+        {paths.map((s, i) => {
+          const Icon = [CodeXml, ChartColumn, Workflow, Megaphone, Handshake][
+            i
+          ];
+          const evidence = best(data.results, i),
+            stat = data.stats.find((r) => r.path === i),
+            latest = data.results.find((r) => r.path === i);
+          const next = latest ? +new Date(latest.taken) + 30 * day : 0;
+          return (
+            <article className="panel stack" key={s}>
+              <div className="pathTitle">
+                <Icon />
+                <h3>{s}</h3>
+              </div>
+              <Exam path={i} />
+              <button
+                className="white"
+                onClick={() => go("leaderboard", "career:" + i)}
+              >
+                <ChartNoAxesColumn /> Career leaderboard
+              </button>
+              <div className="between">
+                {skillSets[i][0]} sample
+                <b>{evidence ? evidence.score + "/100" : "No result"}</b>
+              </div>
+              {evidence && stat && (
+                <div className="inset stack">
+                  <small>Private career leaderboard</small>
+                  <b>{standing(stat.rank, stat.count)}</b>
+                  <small>
+                    Valid through{" "}
+                    {date(validUntil(evidence.taken).toISOString())} · Best
+                    active score
+                  </small>
+                </div>
+              )}
+              <div className="row">
+                <button className="white" onClick={() => begin(i, true)}>
+                  Practice
+                </button>
+                <button
+                  disabled={next > Date.now()}
+                  className="black"
+                  onClick={() => begin(i, false)}
+                >
+                  {next > Date.now() ? "Retake " + date(next) : "Take check"}
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      {path >= 0 && (
+        <Sheet close={() => choose(-1)}>
+          <h2>{skillSets[path][0]}</h2>
+          <small>
+            {practice
+              ? "Private practice · Nothing saved"
+              : "Sample score saved for 12 months · Retake after 30 days"}
+          </small>
+          {result >= 0 ? (
+            <>
+              <h3>{result} of 3 correct</h3>
+              {tests[path].map(([q, ...opts], i) => (
+                <p key={q}>
+                  {q}
+                  <br />
+                  <b>{opts[[1, 0, 2][i]]}</b>
+                </p>
+              ))}
+              <button className="black" onClick={() => choose(-1)}>
+                Finish
+              </button>
+            </>
+          ) : (
+            <form
+              className="stack"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const f = new FormData(e.currentTarget);
+                const answers = tests[path].map((_, i) =>
+                  Number(f.get(String(i))),
+                );
+                if (practice)
+                  finish(answers.filter((v, i) => v === [1, 0, 2][i]).length);
+                else if (await run("assess", { path, answers })) choose(-1);
+              }}
+            >
+              {tests[path].map(([q, ...opts], i) => (
+                <fieldset key={q}>
+                  <legend>{q}</legend>
+                  {opts.map((s, k) => (
+                    <label className="agree" key={s}>
+                      <input required type="radio" name={String(i)} value={k} />
+                      {s}
+                    </label>
+                  ))}
+                </fieldset>
+              ))}
+              <button disabled={busy} className="black">
+                {practice ? "Check answers" : "Save result"}
+              </button>
+            </form>
+          )}
+        </Sheet>
+      )}
+    </section>
+  );
+}
