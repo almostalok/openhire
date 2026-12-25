@@ -429,3 +429,221 @@ function Screen({ j, e, close }: { j: Job; e: Entry; close: () => void }) {
     </Sheet>
   );
 }
+export function PostJob() {
+  const { data, run, go, busy } = useApp();
+  const [path, choose] = useState(0),
+    [intern, set] = useState(false),
+    [weights, adjust] = useState(standard);
+  const [preview, updatePreview] = useState<Record<string, string>>({});
+  const unit = intern ? "₹k/month" : "₹L/year";
+  return (
+    <section className="desk publisher">
+      <div className="pageTitle">
+        <h1>Post a job</h1>
+        <small>{data.me?.demo ? "Preview only" : "Employer workspace"}</small>
+      </div>
+      {!data.me?.demo && Date.parse(data.me!.trial) <= Date.now() ? (
+        <Blank>
+          Trial ended. New applications and postings are paused. Existing cases
+          remain available in Applicants.
+        </Blank>
+      ) : (
+        <div className="publishGrid">
+          <form
+            onInput={(e) =>
+              updatePreview(
+                Object.fromEntries(
+                  Array.from(new FormData(e.currentTarget), ([k, v]) => [
+                    k,
+                    String(v),
+                  ]),
+                ),
+              )
+            }
+            className="panel stack"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (data.me?.demo) return;
+              const f = Object.fromEntries(new FormData(e.currentTarget));
+              if (
+                await run("publish", {
+                  ...f,
+                  path,
+                  intern,
+                  weights,
+                  low: Number(f.low),
+                  high: Number(f.high),
+                  bonus: Number(f.bonus),
+                  variable: Number(f.variable),
+                })
+              )
+                go("work");
+            }}
+          >
+            <h3>
+              <span>01</span> Role details
+            </h3>
+            <Input title="Job title" name="title" />
+            <Assist path={path} key={path} tasks={["criteria"]} />
+            <label>
+              Career path
+              <select value={path} onChange={(e) => choose(+e.target.value)}>
+                {paths.map((s, i) => (
+                  <option key={s} value={i}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Note
+              title="What will someone do in this role?"
+              name="description"
+              minLength={20}
+            />
+            <div className="pair">
+              <Input title="City" name="city" />
+              <label>
+                Work mode
+                <select name="mode">
+                  <option>Hybrid</option>
+                  <option>Remote</option>
+                  <option>On-site</option>
+                </select>
+              </label>
+            </div>
+            <Input
+              title="Experience range"
+              name="experience"
+              placeholder="0–2 years"
+            />
+            <h3>
+              <span>02</span> Compensation
+            </h3>
+            <Input
+              name="variable"
+              title={"Variable pay excluding bonus · " + unit}
+              type="number"
+              min={0}
+              max={1000}
+              defaultValue={0}
+              step="0.01"
+            />
+            <label className="agree">
+              <input
+                type="checkbox"
+                checked={intern}
+                onChange={(e) => set(e.target.checked)}
+              />{" "}
+              Internship
+            </label>
+            <div className="pair">
+              <Input
+                title={"Min fixed " + unit}
+                name="low"
+                type="number"
+                min="0.01"
+                step="0.01"
+              />
+              <Input
+                title={"Max fixed " + unit}
+                name="high"
+                type="number"
+                min="0.01"
+                step="0.01"
+              />
+            </div>
+            <Input
+              title={"Target bonus " + unit}
+              name="bonus"
+              type="number"
+              min={0}
+              defaultValue={0}
+              step="0.01"
+            />
+            <Input title="Benefits" name="benefits" />
+            <Input title="Service bond" name="bond" defaultValue="None" />
+            <h3>
+              <span>03</span> Published skill weights
+            </h3>
+            <small>
+              Adjust each by up to 10 percentage points. Total must be 100%.
+            </small>
+            {skillSets[path].map((s, i) => (
+              <Input
+                key={s}
+                title={s + " (%)"}
+                type="number"
+                value={weights[i]}
+                min={standard[i] - 10}
+                max={standard[i] + 10}
+                onChange={(e) =>
+                  adjust(weights.map((w, k) => (i === k ? +e.target.value : w)))
+                }
+              />
+            ))}
+            <small>Current total · {weights.reduce((a, b) => a + b)}%</small>
+            <label className="agree">
+              <input required type="checkbox" /> I’ll give every applicant
+              feedback within 7 days.
+            </label>
+            {data.me?.demo ? (
+              <>
+                <p>
+                  Demo changes are temporary. Create an employer workspace to
+                  publish a role.
+                </p>
+                <button
+                  type="button"
+                  className="black big"
+                  disabled={busy}
+                  onClick={async () => {
+                    if (await run("logout")) go("hire");
+                  }}
+                >
+                  Create workspace
+                </button>
+              </>
+            ) : (
+              <button
+                className="black big"
+                disabled={busy || !validWeights(weights)}
+              >
+                Publish role
+              </button>
+            )}
+          </form>
+          <aside className="roleProof stack">
+            <small>
+              CANDIDATE PREVIEW / {intern ? "INTERNSHIP" : "FULL-TIME"}
+            </small>
+            <h2>{preview.title || paths[path]}</h2>
+            <p>
+              {preview.city || "City"} · {preview.mode || "Hybrid"} ·{" "}
+              {preview.experience || "Experience"}
+            </p>
+            <strong>
+              {preview.low || "–"} to {preview.high || "–"} {unit} fixed
+            </strong>
+            <h3>Leaderboard weights</h3>
+            {skillSets[path].map((name, i) => (
+              <div key={name}>
+                <div className="between">
+                  {name}
+                  <b>{weights[i]}%</b>
+                </div>
+                <meter min={0} max={100} value={weights[i]} aria-label={name} />
+              </div>
+            ))}
+            <small aria-live="polite">
+              Total {weights.reduce((a, b) => a + b)}% ·{" "}
+              {validWeights(weights)
+                ? "Ready for scoring"
+                : "Adjust weights to total 100% within limits"}
+            </small>
+            <p>Screening feedback within 7 days</p>
+          </aside>
+        </div>
+      )}
+    </section>
+  );
+}
