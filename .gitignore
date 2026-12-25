@@ -1,0 +1,13 @@
+node_modules/
+out/
+public/pdf.worker.min.mjs
+.next/
+.env*
+!.env.example
+.data/
+dist/
+*.log
+*.tsbuildinfo
+next-env.d.ts
+
+summit-preview.jpg
