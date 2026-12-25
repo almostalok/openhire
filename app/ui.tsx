@@ -64,3 +64,35 @@ export function Wordmark() {
   );
 }
 export const Logo = Wordmark;
+export function Mark({ j }: { j: Job }) {
+  const Icon = [
+    Triangle,
+    Orbit,
+    Sprout,
+    Layers,
+    Hexagon,
+    Sun,
+    Origami,
+    Aperture,
+  ][j.mark];
+  return (
+    <span
+      className="mark"
+      style={{
+        background: [
+          "#6c50fc",
+          "#191922",
+          "#159967",
+          "#f56837",
+          "#2463ed",
+          "#ec9812",
+          "#385945",
+          "#d84574",
+        ][j.mark],
+      }}
+    >
+      {j.sample ? <Icon size="60%" strokeWidth={2.3} /> : j.company.charAt(0)}
+    </span>
+  );
+}
+export const leads = ["Ananya", "Karan", "Meera", "Arjun"];
