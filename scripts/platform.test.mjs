@@ -139,3 +139,77 @@ test("Organization approval and paid access are operator-only and payment refere
   await team("subscribe", { plan: "Growth" });
   await assert.rejects(ops("activate", payment), /already used/);
 });
+test("Reviewed work, correction, private PDF access and withdrawal", async () => {
+  const draft = await user("draft", { text: "Early project draft" });
+  assert.equal(draft.workspace.draft, "Early project draft");
+  const work = {
+    path: 1,
+    answers: [11, 5],
+    response:
+      "Check missing dates and treat duplicate sales separately before reporting totals.",
+  };
+  const c = (await user("verifyWork", work)).credentials[0];
+  assert.equal(c.status, "Pending");
+  await assert.rejects(user("verifyWork", work));
+  const review = {
+    id: c.id,
+    rubric: [12, 14, 16],
+    note: "Add a reconciliation check to the daily totals.",
+  };
+  await assert.rejects(team("moderate", review));
+  await ops("moderate", review);
+  const market = await user("market", { id: c.id, share: true });
+  assert.equal(market.credentials[0].score, 82);
+  assert.equal(market.credentials[0].rank, 0);
+  assert.equal(market.credentials[0].dimensions[0].average, undefined);
+  const j = (await team("publish", job)).jobs[0];
+  const bytes = Buffer.from("%PDF-1.4\n%%EOF");
+  await user("document", { content: bytes.toString("base64") });
+  const e = (
+    await user("apply", { id: j.id, credential: c.id, document: true })
+  ).entries[0];
+  assert.equal(e.score, 82);
+  const request = { task: "feedback", path: 1, ids: [e.id] };
+  await assert.rejects(ops("assistant", request));
+  await assert.rejects(user("assistant", request));
+  const response = await team("assistant", request);
+  assert.equal(response.source, "Local");
+  assert.doesNotMatch(
+    JSON.stringify(response),
+    /Test Person|person@example.org/,
+  );
+  await assert.rejects(team.pdf(e.id));
+  assert.equal((await team()).entries[0].hasDocument, false);
+  await user("dispute", {
+    id: c.id,
+    note: "The last line already checks the daily totals.",
+  });
+  await ops("moderate", { ...review, rubric: [20, 14, 16] });
+  const corrected = (await user()).entries[0];
+  assert.equal(corrected.score, 90);
+  assert.equal(corrected.changes.at(-1).before[0], 82);
+  const reuse = { ...work, path: 3, answers: [200, 0], reuse: c.id };
+  await assert.rejects(user("verifyWork", { ...reuse, path: 4 }));
+  const second = (await user("verifyWork", reuse)).credentials.find(
+    (r) => r.path === 3,
+  );
+  assert.equal(second.objective, 40);
+  assert.equal(second.reused.taken, c.taken);
+  assert.equal(second.status, "Pending");
+  await team("decision", {
+    id: e.id,
+    message: "Strong reporting skills and attention to detail.",
+    status: "Shortlisted",
+    ratings: [70, null],
+  });
+  assert.deepEqual(await team.pdf(e.id), bytes);
+  await assert.rejects(ops.pdf(e.id));
+  await user("clearDocument");
+  assert.equal((await team()).entries[0].hasDocument, false);
+  await assert.rejects(team.pdf(e.id));
+  await user("withdraw", { id: e.id });
+  await assert.rejects(user("withdraw", { id: e.id }));
+  await services.scheduled();
+  await services.scheduled();
+  assert.equal((await user("read")).notices.length, 0);
+});
