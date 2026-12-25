@@ -123,3 +123,19 @@ export function Heading({ j }: { j: Job }) {
     </div>
   );
 }
+export function Arrows({ move }: { move: (n: number) => void }) {
+  return (
+    <div className="row">
+      <button
+        className="circle"
+        aria-label="Previous role"
+        onClick={() => move(-1)}
+      >
+        <ArrowLeft />
+      </button>
+      <button className="circle" aria-label="Next role" onClick={() => move(1)}>
+        <ArrowRight />
+      </button>
+    </div>
+  );
+}
