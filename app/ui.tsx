@@ -197,3 +197,6 @@ export function Note({
     </label>
   );
 }
+export function Blank({ children }: { children: ReactNode }) {
+  return <div className="panel center">{children}</div>;
+}
