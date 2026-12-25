@@ -59,3 +59,52 @@ export function active(c: Credential) {
     +validUntil(c.reused?.taken ?? c.taken) > Date.now()
   );
 }
+export function reusable(c: Credential, path: number) {
+  return (
+    (path === 1 || path === 3) &&
+    (c.path === 1 || c.path === 3) &&
+    path !== c.path &&
+    !c.reused &&
+    active(c) &&
+    c.version === assessmentVersion(c.path) &&
+    challenges[path][1] === challenges[c.path][1]
+  );
+}
+export type Listing = {
+  id: string;
+  source: string;
+  title: string;
+  company: string;
+  city: string;
+  mode: string;
+  url: string;
+  pay?: string;
+  eligibility?: string;
+  checked: string;
+  expires: string;
+};
+export type Workspace = {
+  verified?: boolean;
+  reason?: string;
+  proof?: string;
+  plan?: string;
+  limit?: number;
+  requested?: string;
+  draft?: string;
+  emailAlerts?: boolean;
+  emailVerified?: boolean;
+  version?: number;
+  customer?: string;
+  until?: string;
+  reference?: string;
+  stipend?: number;
+  inbox?: boolean;
+};
+export type AdminData = {
+  permissions: string[];
+  assessments: Credential[];
+  teams: { id: string; company: string; state: Workspace }[];
+  listingCount: number;
+  failures: { id: string; kind: string }[];
+};
+export const tiers = { Starter: 3, Growth: 10, Scale: 30 };
