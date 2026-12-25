@@ -1,0 +1,44 @@
+{
+  "name": "open-hire",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "worker": "node dist/api/worker.js",
+    "dev": "node scripts/pdf-worker.mjs && node scripts/start.mjs dev",
+    "build": "node scripts/pdf-worker.mjs && tsc -p api/tsconfig.json && next build --webpack",
+    "start": "node scripts/start.mjs start",
+    "test": "tsc -p api/tsconfig.json && node --test scripts/flows.test.mjs scripts/coaching-tests.mjs scripts/platform.test.mjs",
+    "check": "tsc --noEmit && tsc -p api/tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "@fontsource-variable/inter": "^5.2.8",
+    "@nestjs/common": "^11.1.11",
+    "@nestjs/core": "^11.1.11",
+    "@nestjs/platform-express": "^11.1.11",
+    "fflate": "^0.8.4",
+    "lucide-react": "^0.562.0",
+    "next": "^16.1.0",
+    "nodemailer": "^11.1.0",
+    "pdfjs-dist": "^5.7.284",
+    "pg": "^8.16.3",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "stripe": "^23.4.0",
+    "three": "^0.188.0",
+    "zod": "^4.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
+    "prettier": "^3.7.4",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}
