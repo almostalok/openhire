@@ -1,0 +1,68 @@
+import Stripe from "stripe";
+import nodemailer from "nodemailer";
+import { randomUUID, randomBytes, createHash } from "node:crypto";
+import { BadRequestException } from "@nestjs/common";
+import { Me, day, nextDue } from "../shared/catalog";
+import { tiers } from "../shared/platform";
+import { query, transact } from "./db";
+import {
+  check,
+  parse,
+  plan,
+  workspace,
+  save,
+  notify,
+  ingest,
+  now,
+} from "./platform";
+const env = process.env;
+const digest = (value: string) =>
+  createHash("sha256").update(value).digest("hex");
+export async function confirmMail(me: Me, code?: unknown) {
+  check(
+    !me.demo && env.OH_SMTP_URL && env.OH_MAIL_FROM,
+    "Email delivery is unavailable.",
+  );
+  if (code === undefined) {
+    const value = randomBytes(8).toString("hex");
+    const rows = await query(
+      "insert into mail_codes(member,digest) values($1,$2) on conflict(member) do update set digest=excluded.digest,sent=now(),attempts=0 where mail_codes.sent<now()-interval '2 minutes' returning member",
+      [me.id, digest(value)],
+    );
+    check(rows.length, "Wait two minutes before requesting another code.");
+    try {
+      await nodemailer.createTransport(env.OH_SMTP_URL).sendMail({
+        from: env.OH_MAIL_FROM,
+        to: me.email,
+        subject: "Confirm your Open Hire email",
+        text:
+          "Enter " +
+          value +
+          " in Open Hire within 10 minutes. If you did not request this, ignore this message.",
+      });
+    } catch {
+      throw new BadRequestException(
+        "Could not deliver a code. Try again later.",
+      );
+    }
+    return;
+  }
+  const valid = await transact(async (q) => {
+    const [r] = await q(
+      "update mail_codes set attempts=attempts+1 where member=$1 and attempts<5 and sent>now()-interval '10 minutes' returning digest",
+      [me.id],
+    );
+    if (
+      !r ||
+      typeof code !== "string" ||
+      r.digest !== digest(code.trim().toLowerCase())
+    )
+      return false;
+    const w = await workspace(q, me.id, true);
+    w.emailVerified = true;
+    await save(q, me.id, w);
+    await q("delete from mail_codes where member=$1", [me.id]);
+    return true;
+  });
+  check(valid, "Invalid or expired code.");
+}
