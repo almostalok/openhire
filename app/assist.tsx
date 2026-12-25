@@ -87,3 +87,42 @@ export function Assist({
     </details>
   );
 }
+export function Reasons({
+  entry: e,
+  offer = false,
+}: {
+  entry: Entry;
+  offer?: boolean;
+}) {
+  const { data } = useApp();
+  const higher = data.entries.filter(
+    (a) =>
+      a.job === e.job &&
+      !a.withdrawn &&
+      (offer
+        ? a.status === "Shortlisted" &&
+          !["Declined", "Offer"].includes(a.stages?.at(-1)?.outcome || "")
+        : a.status === "Submitted") &&
+      a.rank > 0 &&
+      a.rank < e.rank &&
+      a.scores.every((s, i) => (s == null) === (e.scores[i] == null)) &&
+      !!a.credentialState === !!e.credentialState,
+  );
+  if (!higher.length) return null;
+  return (
+    <>
+      <small>
+        Give each higher-ranked applicant you pass over a private, job-related
+        reason. Do not identify anyone else.
+      </small>
+      {higher.map((a) => (
+        <Note
+          key={a.id}
+          title={a.alias + " · " + a.profile.skills}
+          name={"why-" + a.id}
+          maxLength={600}
+        />
+      ))}
+    </>
+  );
+}
