@@ -64,3 +64,50 @@ export function currentStatus(e: Entry) {
   if (!last.outcome) return last.due ? "Feedback due" : last.kind;
   return last.outcome === "Advance" ? "Shortlisted" : last.outcome;
 }
+export function historyFor(
+  cases: {
+    due: string;
+    responded?: string;
+    updated?: string;
+    reviewDue?: string;
+    answered?: string;
+  }[],
+  now = Date.now(),
+): History {
+  const all = cases
+    .flatMap((c) => [
+      c,
+      ...(c.reviewDue
+        ? [{ due: c.reviewDue, responded: c.answered, updated: undefined }]
+        : []),
+    ])
+    .filter(
+      (c) => Date.parse(c.due) <= now && Date.parse(c.due) > now - 90 * day,
+    );
+  function measure(includeUpdates: boolean) {
+    const timely = all.filter((c) =>
+      [c.responded, includeUpdates && c.updated].some(
+        (t) => t && Date.parse(t) <= Date.parse(c.due),
+      ),
+    ).length;
+    return {
+      total: all.length,
+      timely,
+      percent:
+        all.length >= 20 ? Math.round((timely * 100) / all.length) : null,
+    };
+  }
+  const delivered = all.filter(
+    (c) => c.responded && Date.parse(c.responded) <= now,
+  ).length;
+  return {
+    communication: measure(true),
+    decision: measure(false),
+    feedback: {
+      delivered,
+      total: all.length,
+      percent:
+        all.length >= 20 ? Math.round((100 * delivered) / all.length) : null,
+    },
+  };
+}
