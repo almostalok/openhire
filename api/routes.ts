@@ -129,3 +129,11 @@ function deny(error: string): never {
 }
 const token = (req: any) =>
   req.headers.cookie?.match(/(?:^|;\s*)oh=([\w-]+)/)?.[1] || "";
+async function user(req: any): Promise<Me | null> {
+  const [m] = await query(
+    "select m.id,m.email,m.role,m.profile,m.trial,m.demo,m.company from members m join sessions s on m.id=s.member where s.id=$1 and s.expires>now()",
+    [token(req)],
+  );
+  return m && (!m.demo || process.env.OH_DEMO !== "0") ? m : null;
+}
+const after = (d: number) => new Date(Date.now() + d * day).toISOString();
