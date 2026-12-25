@@ -171,3 +171,42 @@ export function RoleTools({ j }: { j: Job }) {
     </>
   );
 }
+export function Audit({ e, j }: { e: Entry; j: Job }) {
+  const original = e.original;
+  const weights = original?.weights ?? e.decisionWeights;
+  const scores = original?.scores ?? e.scores;
+  const changed = weights?.some((n, i) => n !== j.weights[i]);
+  return (
+    <>
+      {e.update && (
+        <div className="inset stack">
+          <small>
+            <Clock3 /> Screening update · {date(e.updated!)}
+          </small>
+          <p>{e.update}</p>
+        </div>
+      )}
+      {weights && (changed || original) && (
+        <details className="inset">
+          <summary>Original decision · {original?.status ?? e.status}</summary>
+          <p>{e.note}</p>
+          {j.skills.map((s, i) => (
+            <div key={s} className="between">
+              {s} · {weights[i]}%<b>{scores[i] ?? "Pending"}</b>
+            </div>
+          ))}
+          <small>
+            Original score · {grade(scores, weights).score ?? "Pending"}
+          </small>
+        </details>
+      )}
+      {e.answered && (
+        <small>
+          <CheckCircle2 />{" "}
+          {original ? "Corrected after review" : "Review completed"} ·{" "}
+          {date(e.answered)}
+        </small>
+      )}
+    </>
+  );
+}
