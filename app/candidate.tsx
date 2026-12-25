@@ -242,3 +242,69 @@ function JobTile({ j }: { j: Job }) {
     </article>
   );
 }
+function Activity() {
+  const { go, data } = useApp();
+  const responses = data.entries
+    .filter((e) => nextDue(e))
+    .sort((a, b) => nextDue(a)!.localeCompare(nextDue(b)!));
+  const first = responses[0];
+  const prefs = preferencesFor(data.me!.profile);
+  const stat =
+    data.credentials?.find(
+      (c) => c.path === prefs.path && active(c) && c.rank,
+    ) ||
+    (data.me?.demo ? data.stats.find((s) => s.path === prefs.path) : undefined);
+  return (
+    <aside className="activity">
+      <section>
+        <div className="between">
+          <h3>My activity</h3>
+          <Progress />
+        </div>
+        {(
+          [
+            ["tracker", "Applications", data.entries.length, Files],
+            ["saved", "Saved roles", data.saved.length, Bookmark],
+            ["tracker", "Awaiting feedback", responses.length, Clock3],
+          ] as const
+        ).map(([link, label, num, I]) => (
+          <button className="activityLink" key={label} onClick={() => go(link)}>
+            <I />
+            {label}
+            <b>{num}</b>
+            <ChevronRight />
+          </button>
+        ))}
+        {first && (
+          <button className="dueNext" onClick={() => go("tracker")}>
+            <span>Next response due</span>
+            <b>
+              {data.jobs.find((j) => j.id === first.job)?.company} ·{" "}
+              {date(nextDue(first)!)}
+            </b>
+          </button>
+        )}
+      </section>
+      <section className="coachPromo">
+        <Sparkles />
+        <h3>Career coach</h3>
+        <p>Practice an interview or get feedback on your résumé.</p>
+        <button onClick={() => go("coach")}>
+          Ask your coach <ArrowRight />
+        </button>
+      </section>
+      <button className="passportJump" onClick={() => go("passport")}>
+        <BookOpen />
+        <span>
+          Skills Passport
+          <small>
+            {stat?.rank && stat.count
+              ? standing(stat.rank, stat.count)
+              : "Explore skill assessments"}
+          </small>
+        </span>
+        <ChevronRight />
+      </button>
+    </aside>
+  );
+}
