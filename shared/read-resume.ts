@@ -24,3 +24,15 @@ export function wordText(bytes: Uint8Array) {
     .replaceAll("&quot;", '"')
     .replaceAll("&apos;", "'");
 }
+export async function readResume(file: File) {
+  if (!file.size || file.size > 5 * 1024 * 1024)
+    throw Error("Choose a non-empty file up to 5 MB.");
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (/\.txt$/i.test(file.name)) return new TextDecoder().decode(bytes);
+  if (/\.docx$/i.test(file.name)) return wordText(bytes);
+  if (!/\.pdf$/i.test(file.name))
+    throw Error("Use PDF, DOCX or TXT, or paste your résumé.");
+  const pdf = await import("pdfjs-dist");
+  pdf.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+  return extractPdf(bytes, pdf);
+}
