@@ -186,3 +186,141 @@ export function Exam({ path }: { path: number }) {
     </details>
   );
 }
+export function Operations() {
+  const { data, run, busy } = useApp(),
+    ops = data.ops;
+  if (!ops) return null;
+  return (
+    <details>
+      <summary>Platform operations</summary>
+      <div className="stack">
+        <small>{ops.permissions.join(" · ")}</small>
+        {ops.assessments.map((c) => (
+          <form
+            key={c.id}
+            className="inset stack"
+            onSubmit={(ev) => {
+              ev.preventDefault();
+              const f = new FormData(ev.currentTarget);
+              void run("moderate", {
+                id: c.id,
+                note: f.get("note"),
+                rubric: [0, 1, 2].map((i) => Number(f.get(String(i)))),
+              });
+            }}
+          >
+            <h3>
+              {paths[c.path]} · {c.status}
+            </h3>
+            <small>
+              {c.version} · Due {date(c.due)} · Objective {c.objective}/40
+            </small>
+            {challenges[c.path].map((s, i) => (
+              <div key={s}>
+                <b>
+                  {c.path === 1 && i === 1 && c.version === "entry-v1"
+                    ? "How many groups result from grouping A,A,B,C by letter?"
+                    : s}
+                </b>
+                <p>{i === 2 ? c.response : c.answers[i]}</p>
+              </div>
+            ))}
+            {c.dispute && (
+              <p>
+                Review request · {c.dispute} · Previous score {c.score}
+              </p>
+            )}
+            {["Correctness", "Reasoning", "Validation"].map((s, i) => (
+              <Input
+                key={s}
+                type="number"
+                title={s + " out of 20"}
+                min={0}
+                max={20}
+                name={String(i)}
+                defaultValue={c.rubric?.[i]}
+              />
+            ))}
+            <Note name="note" title="Evidence and rationale" />
+            <button className="black" disabled={busy}>
+              Publish review
+            </button>
+          </form>
+        ))}
+        {ops.teams.map((t) => (
+          <div key={t.id} className="inset stack">
+            <b>
+              {t.company} · {t.id.slice(0, 8)}
+            </b>
+            {t.state.proof && (
+              <form
+                className="stack"
+                onSubmit={(ev) => {
+                  ev.preventDefault();
+                  const f = new FormData(ev.currentTarget);
+                  void run("verifyTeam", {
+                    id: t.id,
+                    approve: f.get("decision") === "approve",
+                    reason: f.get("reason"),
+                  });
+                }}
+              >
+                <p>{t.state.proof}</p>
+                <small>{t.state.verified ? "Verified" : "Unverified"}</small>
+                <select required name="decision" defaultValue="">
+                  <option value="" disabled>
+                    Choose verification outcome
+                  </option>
+                  <option value="approve">Approve</option>
+                  <option value="return">Return for changes</option>
+                </select>
+                <Note name="reason" title="Evidence checked and reason" />
+                <button disabled={busy} className="white">
+                  Record decision
+                </button>
+              </form>
+            )}
+            {t.state.requested && (
+              <form
+                className="stack"
+                onSubmit={(ev) => {
+                  ev.preventDefault();
+                  const f = new FormData(ev.currentTarget);
+                  void run("activate", {
+                    id: t.id,
+                    plan: t.state.requested,
+                    until: new Date(
+                      String(f.get("until")) + "T18:29:59Z",
+                    ).toISOString(),
+                    reason: f.get("reference"),
+                  });
+                }}
+              >
+                <b>{t.state.requested} · Manual billing</b>
+                <Input
+                  name="reference"
+                  minLength={12}
+                  title="Verified payment reference"
+                />
+                <Input type="date" title="Paid through (IST)" name="until" />
+                <button className="white" disabled={!t.state.verified || busy}>
+                  Record paid period
+                </button>
+              </form>
+            )}
+          </div>
+        ))}
+        {ops.permissions.includes("source") && <FeedForm />}
+        {ops.failures.map((n) => (
+          <button
+            className="white"
+            key={n.id}
+            onClick={() => run("retry", { id: n.id })}
+          >
+            Retry · {n.kind}
+          </button>
+        ))}
+      </div>
+    </details>
+  );
+}
