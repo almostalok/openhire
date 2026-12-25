@@ -1,0 +1,793 @@
+.workspace.talent {
+  background: var(--paper);
+}
+.talent > header,
+.candidateSetup > header {
+  background: var(--paper);
+  padding-block: 16px;
+}
+.talent nav {
+  background: var(--ink);
+  padding: 5px;
+  border-radius: 9px;
+}
+.talent nav button:not(.active) {
+  color: #eee;
+}
+.talent nav button:not(.active):hover {
+  background: #ffffff24;
+}
+.talent nav button.active {
+  background: var(--lime);
+  color: var(--ink);
+  border-radius: 5px;
+}
+.talent nav button {
+  border-radius: 5px;
+}
+.talent .initials {
+  background: var(--brand);
+  color: white;
+}
+.talent header .circle {
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.talent :is(.panel, .opportunity, .activity section, .passportJump, .greeting),
+.sheet .inset {
+  border-radius: 13px;
+  box-shadow: none;
+  border-color: var(--line);
+}
+.talent .greeting,
+.candidateSetup .journey {
+  background: linear-gradient(120deg, #6136fc, #7256ff);
+  color: white;
+}
+.talent .greeting :is(h1, p),
+.candidateSetup .journey :is(h2, p, button, button:disabled) {
+  color: white;
+}
+.talent .greeting button,
+.candidateSetup .journey li[aria-current] span,
+.candidateSetup .journey button:enabled span {
+  background: var(--lime);
+  color: var(--ink);
+}
+.candidateSetup .journey button:disabled span {
+  background: #ffffff26;
+  border-color: #ffffff80;
+}
+.candidateSetup .journey li[aria-current] button:disabled span {
+  background: var(--lime);
+}
+.talent .jobPay,
+.talent .link {
+  color: #552edf;
+}
+.talent .activity .coachPromo {
+  background: var(--ink);
+  color: white;
+}
+.activity .coachPromo p {
+  color: #dedddd;
+}
+.activity .coachPromo > svg.lucide {
+  color: var(--lime);
+}
+.activity .coachPromo button {
+  background: var(--lime);
+  color: var(--ink);
+}
+.talent .tags span,
+.talent .inset,
+.sheet .inset {
+  background: #f3f3f0;
+  color: var(--ink);
+}
+.talent .panel {
+  background: #fff;
+}
+.talent .black,
+.candidateSetup .black,
+dialog .black {
+  background: var(--ink);
+  box-shadow: none;
+  color: white;
+}
+.talent .black:hover,
+dialog .black:hover,
+.candidateSetup .black:hover {
+  background: var(--brand);
+}
+.talent .white {
+  box-shadow: none;
+}
+.desk {
+  width: min(92%, 1180px);
+  margin: 34px auto 0;
+}
+.pageTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 26px;
+  flex-wrap: wrap;
+}
+.pageTitle h1,
+.workspace.talent h1 {
+  font:
+    500 clamp(36px, 4vw, 60px)/1.08 "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.077em;
+}
+.pageTitle small {
+  font-size: 14px;
+}
+.pageTitle .black {
+  padding-inline: 22px;
+}
+.caseLayout {
+  display: grid;
+  grid-template-columns: minmax(260px, 34%) minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+.caseList {
+  position: sticky;
+  top: 14px;
+}
+.caseList input {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin: 0 0 12px;
+}
+.caseList > div {
+  display: grid;
+  gap: 7px;
+  scrollbar-width: thin;
+  max-height: 76vh;
+  overflow: auto;
+}
+.caseList button {
+  padding: 18px 14px;
+  border-radius: 10px;
+  gap: 12px;
+  background: white;
+  text-align: left;
+  justify-content: flex-start;
+  border: 1px solid var(--line);
+  font-size: 16px;
+}
+.caseList button > svg {
+  margin-left: auto;
+}
+.caseList button[aria-pressed="true"] {
+  color: white;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.caseList button[aria-pressed="true"] small {
+  color: #d1cfce;
+}
+.caseList .mark {
+  width: 43px;
+  height: 43px;
+  border-radius: 10px;
+}
+.caseLayout > .panel {
+  padding: 26px;
+}
+.caseLayout > .panel > .between > b,
+.applicants .between b {
+  font-size: 13px;
+  background: #e0fac7;
+  border-radius: 6px;
+  padding: 5px 9px;
+  color: #234015;
+}
+.caseLayout > .panel > .row h3,
+.roleHead h3 {
+  font-size: 25px;
+  font-weight: 580;
+  letter-spacing: -0.06em;
+}
+.caseLayout .inset.stack,
+.sheet .inset.stack {
+  padding: 20px;
+}
+.caseLayout .inset.stack .between + .between {
+  border-top: 1px solid #deddd9;
+  padding-top: 9px;
+}
+.caseLayout .bubble,
+.coach .exchange .bubble {
+  background: #eeeaff;
+}
+.caseLayout .mine,
+.coach .exchange .mine {
+  background: #242022;
+  color: white;
+}
+.passCover {
+  background:
+    radial-gradient(circle at 76% -60%, #957bff, transparent 60%), var(--brand);
+  color: white;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  padding: 36px;
+  gap: 5%;
+  position: relative;
+  overflow: hidden;
+}
+.passCover:after {
+  content: "";
+  position: absolute;
+  inset: -75% auto auto 34%;
+  width: 390px;
+  height: 390px;
+  border-radius: 50%;
+  border: 1px dashed #ffffff35;
+  outline: 1px solid #ffffff21;
+  outline-offset: 35px;
+  pointer-events: none;
+}
+.passCover > div {
+  z-index: 1;
+}
+.passCover > div:first-child {
+  flex: 1;
+}
+.passCover small {
+  font: 12px monospace;
+  letter-spacing: 0.05em;
+  color: var(--lime);
+}
+.passCover h2 {
+  font-size: 34px;
+  margin: 13px 0 5px;
+}
+.passCover strong {
+  display: block;
+  font-size: 46px;
+  line-height: 1.2;
+  font-weight: 450;
+  letter-spacing: -0.06em;
+}
+.passportPage > p {
+  margin: 24px 0 18px;
+}
+.pathGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.pathGrid .panel {
+  padding: 22px;
+  gap: 17px;
+}
+.pathGrid .panel:has(> details[open]) {
+  grid-column: span 2;
+}
+.pathGrid .panel > details {
+  border-block: 1px solid var(--line);
+  padding-block: 14px;
+}
+.pathGrid summary {
+  font-size: 14px;
+}
+.pathGrid details[open] > summary {
+  margin-bottom: 14px;
+}
+.pathTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pathTitle svg.lucide {
+  width: 42px;
+  height: 42px;
+  background: var(--lime);
+  padding: 10px;
+  border-radius: 10px;
+}
+.pathGrid article:nth-child(even) .pathTitle svg {
+  background: #e7e1ff;
+  color: var(--brand);
+}
+.pathGrid .panel > .row button {
+  flex: 1;
+  padding: 0 8px;
+}
+.conversation .coachLog {
+  min-height: 245px;
+  background: radial-gradient(ellipse at center, #f0ebff, transparent 70%);
+  padding: 12px;
+}
+.conversation .welcome h2 {
+  font:
+    520 38px/1.05 "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.07em;
+}
+.conversation .coachStar {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 26% 18%,
+    #d4caff,
+    #6b44ff 45%,
+    #36209a 85%
+  );
+  box-shadow: 0 8px 18px #7051ff36;
+}
+.conversation .tabs {
+  border-radius: 9px;
+  background: var(--paper);
+}
+.conversation .tabs button {
+  border-radius: 6px;
+}
+.conversation .tabs button.active {
+  background: var(--ink);
+  box-shadow: none;
+}
+.conversation .promptGrid button,
+.conversation .composer {
+  border-radius: 11px;
+}
+.conversation .promptGrid button:hover {
+  background: #e8e3ff;
+}
+.conversation .composer:focus-within {
+  outline: 2px solid var(--brand);
+}
+.conversation .composer .black {
+  background: var(--brand);
+}
+.coachSide .taskCard {
+  background: var(--ink);
+  color: #fff;
+}
+.coachSide .taskCard p,
+.coachSide .taskCard small {
+  color: #e4e1dd;
+}
+.coachSide .taskCard :is(.eyebrow, svg.lucide, .link) {
+  color: var(--lime);
+}
+.coachSide .taskCard .skillList > div {
+  border-color: #ffffff29;
+}
+.coachSide .taskCard .white {
+  color: var(--ink);
+}
+.coachSide .taskCard .inset small {
+  color: var(--muted);
+}
+.coachSide .taskCard .black {
+  background: var(--lime);
+  color: var(--ink);
+}
+.coachSide .taskCard .black svg {
+  color: var(--ink);
+}
+.hiring .roleSelect {
+  display: flex;
+  gap: 12px;
+}
+.roleSelect select {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  background: white;
+  border-radius: 9px;
+}
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+.pipeline button {
+  display: grid;
+  gap: 12px;
+  background: white;
+  border: 1px solid var(--line);
+  justify-content: stretch;
+  text-align: left;
+  padding: 16px 20px;
+  border-radius: 11px;
+}
+.pipeline button span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pipeline button b {
+  font-size: 42px;
+  line-height: 1;
+  letter-spacing: -0.065em;
+  font-weight: 500;
+}
+.pipeline button[aria-pressed="true"] {
+  background: var(--brand);
+  color: white;
+}
+.pipeline button:hover {
+  border-color: var(--brand);
+}
+.rosterTools,
+.rosterTools .tools {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.rosterTools {
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+}
+.rosterTools .tools {
+  display: contents;
+}
+.rosterTools details[open] {
+  flex-basis: 100%;
+  background: white;
+  padding: 16px;
+  border-radius: 10px;
+}
+.rosterTools .white {
+  order: 3;
+  margin-left: auto;
+}
+.rosterTools summary {
+  font-size: 14px;
+}
+.recruiting .bar {
+  margin: 18px 0 14px;
+  gap: 10px;
+}
+.recruiting .bar > input {
+  margin: 0;
+  min-width: 0;
+  background: white;
+  border-radius: 9px;
+}
+.recruiting .bar > input[type="number"] {
+  max-width: 160px;
+}
+.recruiting .queues {
+  margin: 0 0 16px;
+  gap: 6px;
+}
+.queues button {
+  background: white;
+}
+.queues button.active {
+  background: var(--lime);
+  color: var(--ink);
+  box-shadow: none;
+}
+.recruiting .applicants {
+  display: block;
+  margin-top: 14px;
+}
+.recruiting .applicants button.panel,
+.listLabels {
+  display: grid;
+  grid-template-columns: 1.14fr 1.4fr 1.2fr 1fr 0.93fr;
+  align-items: center;
+  width: 100%;
+  padding: 15px 17px;
+  gap: 16px;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+.listLabels {
+  background: var(--ink);
+  color: white;
+  font-size: 13px;
+  border-radius: 10px 10px 0 0;
+}
+.recruiting .applicants button:hover {
+  transform: none;
+  background: #efebff;
+}
+.recruiting .applicants h3 {
+  font-size: 16px;
+}
+.recruiting .applicants button .between {
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: start;
+}
+.recruiting .applicants button .between svg {
+  width: 14px;
+}
+.recruiting .applicants button small {
+  font-size: 13px;
+}
+dialog:has(.roleHead) {
+  width: min(94%, 920px);
+  max-width: none;
+  border-radius: 16px;
+  background: white;
+}
+.roleHead {
+  padding-bottom: 19px;
+  border-bottom: 1px solid var(--line);
+}
+.roleFacts {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.roleFacts span {
+  background: #f1f0ee;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 540;
+}
+.roleFacts span:first-child {
+  background: var(--lime);
+}
+.roleBody {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+.roleBody .criteria {
+  gap: 12px;
+}
+.roleBody .criteria > .between {
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+}
+.roleBody .criteria b {
+  color: var(--brand);
+}
+dialog:has(.roleHead) .sheet:has(> .roleBody) > .black {
+  position: static;
+  min-height: 50px;
+  box-shadow: 0 6px 20px #0002;
+}
+dialog[open] {
+  animation: arrive 0.24s ease-out;
+}
+@media (max-width: 1000px) {
+  .pathGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .recruiting .applicants {
+    display: grid;
+  }
+  .listLabels {
+    display: none;
+  }
+  .recruiting .applicants button.panel {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    border-radius: 12px;
+  }
+  .recruiting .applicants button .between {
+    justify-content: space-between;
+  }
+}
+@media (max-width: 850px) {
+  .talent > header {
+    padding: 10px 4%;
+  }
+  .talent nav {
+    border-radius: 14px 14px 0 0;
+    padding: 7px 4px max(8px, env(safe-area-inset-bottom));
+  }
+  .talent nav button.active {
+    border-radius: 9px;
+  }
+  .desk {
+    margin-top: 16px;
+  }
+  .pageTitle {
+    margin-bottom: 18px;
+    gap: 8px;
+  }
+  .pageTitle h1,
+  .workspace.talent h1 {
+    font-size: 35px;
+  }
+  .pageTitle small {
+    font-size: 12px;
+  }
+  .caseLayout {
+    display: block;
+  }
+  .caseList {
+    position: static;
+    margin-bottom: 12px;
+  }
+  .caseList > div {
+    display: flex;
+    overflow: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .caseList button {
+    flex: 0 0 82%;
+    padding: 12px;
+    scroll-snap-align: start;
+  }
+  .caseList input {
+    margin-bottom: 8px;
+  }
+  .coach.desk {
+    max-width: 660px;
+  }
+  .conversation .coachLog {
+    min-height: 180px;
+  }
+  .conversation .welcome h2 {
+    font-size: 29px;
+  }
+  .roleBody {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .pipeline {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .pipeline button {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  .pipeline button b {
+    font-size: 30px;
+  }
+  .rosterTools {
+    gap: 12px;
+  }
+  .rosterTools summary {
+    padding: 0;
+    font-size: 13px;
+  }
+  .rosterTools .white {
+    margin: 0;
+  }
+  .recruiting .bar {
+    flex-wrap: wrap;
+  }
+  .recruiting .bar > input {
+    flex: 1 0 45%;
+    width: 45%;
+  }
+  .recruiting .bar label {
+    margin: 0;
+  }
+  .recruiting .queues {
+    flex-wrap: nowrap;
+    overflow: auto;
+    max-width: 100%;
+    padding: 4px 0;
+  }
+  .queues button {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 650px) {
+  button.wordmark {
+    font-size: 20px;
+  }
+  .pageTitle h1,
+  .workspace.talent h1 {
+    font-size: 30px;
+  }
+  .passCover {
+    flex-wrap: wrap;
+    padding: 20px;
+    gap: 16px 32px;
+    font-size: 13px;
+  }
+  .passCover > div:first-child {
+    flex-basis: 100%;
+  }
+  .passCover strong,
+  .passCover h2 {
+    font-size: 27px;
+  }
+  .passCover h2 {
+    margin: 5px 0;
+  }
+  .pathGrid,
+  .recruiting .applicants {
+    grid-template-columns: 1fr;
+  }
+  .pathGrid .panel:has(> details[open]) {
+    grid-column: span 1;
+  }
+  .pathGrid .panel,
+  .caseLayout > .panel {
+    padding: 16px;
+  }
+  .pathGrid .panel {
+    gap: 12px;
+  }
+  .passportPage > p {
+    font-size: 14px;
+    margin: 16px 0;
+  }
+  .roleHead h3,
+  .caseLayout > .panel > .row h3 {
+    font-size: 20px;
+  }
+  .roleHead .mark,
+  .caseLayout .mark {
+    width: 41px;
+    height: 41px;
+  }
+  .roleHead .row {
+    gap: 8px;
+  }
+  .roleHead .roleFacts {
+    margin-right: -38px;
+    gap: 4px;
+  }
+  .roleFacts span {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .hiring .roleSelect {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .hiring .roleSelect .white,
+  .pageTitle .black,
+  .rosterTools .white {
+    padding: 0 12px;
+    font-size: 13px;
+    min-height: 40px;
+  }
+  .roleSelect select {
+    font-size: 14px;
+    padding: 10px;
+    max-width: 100%;
+  }
+  .recruiting .applicants small:last-child:only-child {
+    display: none;
+  }
+  .hiring .applicants .panel small {
+    white-space: normal;
+  }
+  .talent nav button,
+  .talent nav button.active {
+    font-size: 10px;
+  }
+  .coachSide {
+    min-width: 0;
+  }
+}
+@media (max-width: 850px) {
+  .caseList > div {
+    scrollbar-width: none;
+  }
+}
+.talent .coachSide .taskCard .white svg {
+  color: var(--ink);
+}
+.talent .desk .pageTitle small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
