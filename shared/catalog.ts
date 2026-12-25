@@ -161,3 +161,19 @@ export type Preferences = {
   mode: "Any" | "On-site" | "Remote" | "Hybrid";
   kind: "Both" | "Full-time" | "Internship";
 };
+export function preferencesFor(p: Profile): Preferences {
+  if (p.preferences) return p.preferences;
+  const skills = p.skills
+    .toLowerCase()
+    .split(",")
+    .map((v) => v.trim());
+  const overlap = skillSets.map(
+    (set) => set.filter((s) => skills.includes(s.toLowerCase())).length,
+  );
+  return {
+    path: overlap.indexOf(Math.max(...overlap)),
+    mode: "Any",
+    kind: "Both",
+  };
+}
+// Preferences change display order only. They are never hiring evidence.
