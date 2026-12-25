@@ -30,3 +30,11 @@ export function check(
 ): asserts condition {
   if (!condition) throw new ForbiddenException(reason);
 }
+export function parse<T>(schema: z.ZodType<T>, input: unknown): T {
+  const r = schema.safeParse(input);
+  if (!r.success) throw new BadRequestException(r.error.issues[0].message);
+  return r.data;
+}
+const note = z.string().trim().min(12).max(1000);
+const short = z.string().trim().min(1).max(140);
+export const plan = z.enum(["Starter", "Growth", "Scale"]);
