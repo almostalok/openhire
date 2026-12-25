@@ -108,3 +108,6 @@ export type AdminData = {
   failures: { id: string; kind: string }[];
 };
 export const tiers = { Starter: 3, Growth: 10, Scale: 30 };
+export function draftDeadline() {
+  return new Date(Date.now() + 5 * day).toISOString();
+}
