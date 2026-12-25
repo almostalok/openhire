@@ -36,3 +36,36 @@ export async function readResume(file: File) {
   pdf.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
   return extractPdf(bytes, pdf);
 }
+export async function extractPdf(
+  bytes: Uint8Array,
+  pdf: typeof import("pdfjs-dist"),
+) {
+  const task = pdf.getDocument({
+    data: bytes,
+    stopAtErrors: true,
+    useSystemFonts: true,
+  });
+  try {
+    const doc = await task.promise;
+    if (doc.numPages > 12) throw Error("Use a document of up to 12 pages.");
+    let text = "";
+    for (let i = 1; i <= doc.numPages; i++) {
+      const page = await doc.getPage(i);
+      const content = await page.getTextContent();
+      let y: number | undefined;
+      for (const item of content.items) {
+        if (!("str" in item)) continue;
+        const line = item.transform[5];
+        if (y !== undefined && Math.abs(line - y) > 3) text += "\n";
+        text += item.str + (item.hasEOL ? "\n" : " ");
+        if (text.length > 60000) throw Error("Paste a shorter excerpt.");
+        y = line;
+      }
+      text += "\n";
+      page.cleanup();
+    }
+    return text;
+  } finally {
+    await task.destroy();
+  }
+}
