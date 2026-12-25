@@ -197,3 +197,25 @@ export const extensionActions = [
   "shareRank",
   "clearDocument",
 ];
+export function reviseEvidence(d: Entry, score: number, reason: string) {
+  d.changes = [
+    ...(d.changes || []),
+    {
+      at: now(),
+      reason,
+      before: [...d.scores],
+      after: [score, ...d.scores.slice(1)],
+    },
+  ];
+  d.scores = [score, ...d.scores.slice(1)];
+}
+const item = z.object({
+  company: short,
+  title: short,
+  city: short,
+  mode: short,
+  url: z.string().url().max(1200),
+  pay: short.optional(),
+  eligibility: z.string().max(600).optional(),
+  expires: z.string().datetime(),
+});
