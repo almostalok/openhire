@@ -107,3 +107,55 @@ export async function checkout(me: Me, b: any) {
   );
   return { url: session.url };
 }
+export async function billingEvent(req: any) {
+  check(billingReady());
+  const stripe = new Stripe(env.STRIPE_SECRET_KEY!);
+  let event;
+  try {
+    event = stripe.webhooks.constructEvent(
+      req.rawBody,
+      req.headers["stripe-signature"],
+      env.STRIPE_WEBHOOK_SECRET!,
+    );
+  } catch {
+    throw new BadRequestException("Invalid billing event.");
+  }
+  if (!event.type.startsWith("customer.subscription."))
+    return { received: true };
+  const sub = await stripe.subscriptions.retrieve(
+    (event.data.object as Stripe.Subscription).id,
+  );
+  const id = sub.metadata.member;
+  if (!id) return { received: true };
+  await transact(async (q) => {
+    if (
+      !(
+        await q(
+          "insert into receipts(id,member) values($1,$2) on conflict do nothing returning id",
+          [event.id, id],
+        )
+      ).length
+    )
+      return;
+    const w = await workspace(q, id, true);
+    const item = sub.items.data[0];
+    const tier = (Object.keys(tiers) as (keyof typeof tiers)[]).find(
+      (t) => env["OH_PRICE_" + t.toUpperCase()] === item?.price.id,
+    );
+    if (!tier || (w.customer && w.customer !== sub.customer)) return;
+    if (w.reference && w.reference !== sub.id && sub.status !== "active")
+      return;
+    w.customer =
+      typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+    w.reference = sub.id;
+    w.plan = tier;
+    w.limit = tiers[tier];
+    w.until = ["active", "trialing"].includes(sub.status)
+      ? new Date(item.current_period_end * 1000).toISOString()
+      : now();
+    w.requested = undefined;
+    await save(q, id, w);
+    await notify(q, id, "Subscription updated");
+  });
+  return { received: true };
+}
