@@ -324,3 +324,56 @@ export function Operations() {
     </details>
   );
 }
+function FeedForm() {
+  const { data, run, busy } = useApp(),
+    [error, set] = useState("");
+  return (
+    <>
+      <form
+        className="stack"
+        onSubmit={(ev) => {
+          ev.preventDefault();
+          const f = new FormData(ev.currentTarget);
+          try {
+            const items = JSON.parse(String(f.get("json")));
+            set("");
+            void run("import", {
+              items,
+              domain: f.get("domain"),
+              source: f.get("source"),
+              permission: f.get("permission"),
+            });
+          } catch {
+            set("Use a JSON array of listings.");
+          }
+        }}
+      >
+        <b>{data.ops?.listingCount} source records</b>
+        <Input title="Source" name="source" />
+        <Input title="Authorized host" name="domain" />
+        <Input
+          title="Authorization reference"
+          name="permission"
+          minLength={12}
+        />
+        <Note title="Partner listings (JSON)" maxLength={500000} name="json" />
+        <small>{error}</small>
+        <button className="black" disabled={busy}>
+          Validate and import
+        </button>
+      </form>
+      <form
+        className="stack"
+        onSubmit={(ev) => {
+          ev.preventDefault();
+          void run("unlist", {
+            source: new FormData(ev.currentTarget).get("source"),
+          });
+        }}
+      >
+        <Input title="Source to remove" name="source" />
+        <button className="white">Remove source listings</button>
+      </form>
+    </>
+  );
+}
