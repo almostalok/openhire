@@ -318,3 +318,21 @@ export function grade(scores: (number | null)[], weights: number[]) {
     : null;
   return { score, coverage };
 }
+export function validWeights(weights: number[]) {
+  return (
+    weights.length === 3 &&
+    weights.every(
+      (w, i) => Number.isInteger(w) && Math.abs(w - standard[i]) <= 10,
+    ) &&
+    weights.reduce((s, w) => s + w, 0) === 100
+  );
+}
+export const empty: Model = {
+  me: null,
+  jobs: [],
+  entries: [],
+  results: [],
+  saved: [],
+  stats: [],
+};
+export const day = 86400000;
