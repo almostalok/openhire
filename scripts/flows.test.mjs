@@ -131,3 +131,21 @@ function client() {
     return data;
   };
 }
+test("Missing evidence, permitted weights and cohort boundaries", () => {
+  assert.deepEqual(grade([90, null, null], [40, 35, 25]), {
+    score: 90,
+    coverage: 40,
+  });
+  assert.deepEqual(grade([null, null, null], [40, 35, 25]), {
+    score: null,
+    coverage: 0,
+  });
+  assert(validWeights([50, 30, 20]));
+  assert(!validWeights([51, 30, 19]));
+  assert.match(standing(1, 9), /Waiting/);
+  assert.match(standing(1, 10), /Provisional/);
+  assert.equal(
+    validUntil("2024-02-29T12:00:00Z").toISOString(),
+    "2025-02-28T12:00:00.000Z",
+  );
+});
