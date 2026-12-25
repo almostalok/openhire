@@ -57,3 +57,10 @@ export function nextDue(e: Entry) {
     .filter((d): d is string => !!d)
     .sort()[0];
 }
+export function currentStatus(e: Entry) {
+  if (e.withdrawn) return "Withdrawn";
+  const last = e.stages?.at(-1);
+  if (!last) return e.status;
+  if (!last.outcome) return last.due ? "Feedback due" : last.kind;
+  return last.outcome === "Advance" ? "Shortlisted" : last.outcome;
+}
