@@ -281,3 +281,151 @@ export function Applicants({ target }: { target: string }) {
     </section>
   );
 }
+function Screen({ j, e, close }: { j: Job; e: Entry; close: () => void }) {
+  const { run, busy } = useApp();
+  const [correct, setCorrect] = useState(false);
+  const [decision, selectDecision] = useState("");
+  return (
+    <Sheet close={close}>
+      <div className="reviewTop">
+        <small>
+          {e.email ? "SHORTLISTED PROFILE" : "BLIND REVIEW"} / {j.title}
+        </small>
+        <h2>{e.alias}</h2>
+        <span>{e.status}</span>
+      </div>
+      <div className="reviewGrid">
+        <div className="stack">
+          <h3>Applicant evidence</h3>
+          {e.email && (
+            <small>
+              {e.profile.name} · {e.email}
+            </small>
+          )}
+          <small>
+            {e.profile.skills} · {e.profile.years} yrs · {e.match}
+          </small>
+          <p>{e.profile.project}</p>
+          <Score entry={e} j={j} />
+          <Evidence entry={e} job={j} />
+        </div>
+        <div className="stack reviewActions">
+          <h3>Review & feedback</h3>
+          {!e.withdrawn && (
+            <Assist
+              path={j.path}
+              ids={[e.id]}
+              tasks={["feedback", "interview"]}
+            />
+          )}
+          <Changes j={j} e={e} />
+          <Audit j={j} e={e} />
+          {!e.note && !e.update && !e.withdrawn && <Update e={e} />}
+          {e.note && (
+            <>
+              <b>{e.status}</b>
+              <p className="bubble mine">{e.note}</p>
+            </>
+          )}
+          {e.review && <p className="bubble">{e.review}</p>}
+          {e.answer && <p className="bubble mine">{e.answer}</p>}
+          <Rounds e={e} />
+          {!e.withdrawn && (
+            <>
+              <Thread e={e} j={j} />
+            </>
+          )}
+          {((!e.withdrawn && !e.note) || (e.review && !e.answer)) && (
+            <form
+              className="stack"
+              onSubmit={async (ev) => {
+                ev.preventDefault();
+                const f = new FormData(ev.currentTarget);
+                if (
+                  await run(e.review ? "answer" : "decision", {
+                    id: e.id,
+                    correct,
+                    reasons: Object.fromEntries(
+                      Array.from(f.entries())
+                        .filter(([k]) => k.startsWith("why-"))
+                        .map(([k, v]) => [k.slice(4), v]),
+                    ),
+                    status: f.get("status"),
+                    ratings: [1, 2].map((i) =>
+                      f.get(String(i)) ? Number(f.get(String(i))) : null,
+                    ),
+                    message: f.get("message"),
+                  })
+                )
+                  close();
+              }}
+            >
+              <Deadline due={e.reviewDue || e.due} />
+              {e.review && (
+                <label className="agree">
+                  <input
+                    type="checkbox"
+                    checked={correct}
+                    onChange={(ev) => setCorrect(ev.target.checked)}
+                  />
+                  Correct scores or promote to shortlist
+                </label>
+              )}
+              {(!e.review || correct) && (
+                <>
+                  <small>
+                    Rate demonstrated skills out of 100. Leave unobserved skills
+                    blank.
+                  </small>
+                  <div className="pair">
+                    {j.skills.slice(1).map((s, i) => (
+                      <Input
+                        key={s}
+                        title={s}
+                        name={String(i + 1)}
+                        defaultValue={e.scores[i + 1] ?? ""}
+                        type="number"
+                        min={0}
+                        max={100}
+                        required={false}
+                      />
+                    ))}
+                  </div>
+                  <label>
+                    Decision
+                    <select
+                      name="status"
+                      required
+                      defaultValue={correct ? e.status : ""}
+                      onChange={(ev) => selectDecision(ev.target.value)}
+                    >
+                      <option disabled value="">
+                        Choose a decision
+                      </option>
+                      <option>Shortlisted</option>
+                      {e.status !== "Shortlisted" && <option>Declined</option>}
+                    </select>
+                  </label>
+                  {decision === "Shortlisted" && e.status !== "Shortlisted" && (
+                    <Reasons entry={e} />
+                  )}
+                </>
+              )}
+              <Note
+                title={
+                  e.review
+                    ? "Explain the review outcome"
+                    : "Explain your decision and give a next step"
+                }
+                name="message"
+              />
+              <button className="black" disabled={busy}>
+                Send {e.review ? "response" : "decision"}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </Sheet>
+  );
+}
