@@ -293,3 +293,16 @@ export function range(job: Job) {
     (job.intern ? " / mo" : " / yr")
   );
 }
+export function standing(rank: number, count: number) {
+  return count < 10
+    ? "Waiting for " + (10 - count) + " more"
+    : count < 50
+      ? "Provisional · " + rank + " of " + count
+      : count < 100
+        ? "Rank " + rank + " of " + count
+        : "Top " +
+          Math.max(1, Math.ceil((rank * 100) / count)) +
+          "% · " +
+          count +
+          " people";
+}
