@@ -96,3 +96,13 @@ export function Mark({ j }: { j: Job }) {
   );
 }
 export const leads = ["Ananya", "Karan", "Meera", "Arjun"];
+export function Photo({ index }: { index: number }) {
+  return <span aria-hidden className={"photo person" + (index % 4)} />;
+}
+export const date = (s: string | number) =>
+  new Date(s).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
