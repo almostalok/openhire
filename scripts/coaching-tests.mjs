@@ -72,3 +72,96 @@ test("Local Word and text imports strip identity lines and preserve exact projec
   );
   for (let i = 0; i < 5; i++) assert.equal(interview(i).length, 3);
 });
+test("Provider may select only existing excerpts and receives no profile or contact fields", async (t) => {
+  const oldKey = process.env.GEMINI_API_KEY,
+    oldMode = process.env.OH_AI;
+  process.env.GEMINI_API_KEY = "placeholder";
+  process.env.OH_AI = "enabled";
+  t.after(() => {
+    if (oldKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = oldKey;
+    if (oldMode === undefined) delete process.env.OH_AI;
+    else process.env.OH_AI = oldMode;
+  });
+  const me = {
+    id: "mock",
+    role: "candidate",
+    email: "private@example.org",
+    profile: {
+      name: "Dev Kumar",
+      skills: "React",
+      pay: 600,
+      project: "unshared",
+    },
+  };
+  let answer = "[0]";
+  const stub = t.mock.method(globalThis, "fetch", async (url, options) => {
+    const data = JSON.parse(JSON.parse(options.body).contents[0].parts[0].text);
+    assert.deepEqual(Object.keys(data), ["career", "snippets"]);
+    assert.doesNotMatch(
+      JSON.stringify(data),
+      /Kumar|private@example.org|unshared|600/,
+    );
+    return Response.json({
+      candidates: [{ content: { parts: [{ text: answer }] } }],
+    });
+  });
+  const request = {
+    mode: "draft",
+    snippets: ["Built an interactive dashboard using React."],
+    cloud: true,
+  };
+  const r = await coach(me, request);
+  assert.deepEqual(r.selected, request.snippets);
+  answer = "[8]";
+  assert.equal((await coach(me, request)).fallback, true);
+  answer = '["Invented an achievement"]';
+  assert.deepEqual((await coach(me, request)).selected, []);
+  await assert.rejects(
+    coach(me, { ...request, snippets: ["Built a page for Dev Kumar."] }),
+  );
+  await assert.rejects(coach(me, { ...request, cloud: false }));
+  assert.equal(stub.mock.callCount(), 3);
+  const db = (await import("../dist/api/db.js")).default;
+  const priorQuery = db.query;
+  db.query = async () => [];
+  t.after(() => {
+    db.query = priorQuery;
+  });
+  stub.mock.mockImplementation(async (url, options) => {
+    const input = JSON.parse(
+      JSON.parse(options.body).contents[0].parts[0].text,
+    );
+    assert.equal(input.reportedSkills[0], "React");
+    assert.doesNotMatch(
+      JSON.stringify(input),
+      /Kumar|private@example.org|unshared|600/,
+    );
+    return Response.json({
+      candidates: [
+        {
+          content: { parts: [{ text: "Try an accessible navigation menu." }] },
+        },
+      ],
+    });
+  });
+  const question = {
+    mode: "chat",
+    cloud: true,
+    question: "What should I build next?",
+  };
+  const reply = await coach(me, question);
+  assert.equal(reply.source, "Gemini");
+  assert.match(reply.answer, /navigation/);
+  assert.equal(
+    (await coach(me, { ...question, cloud: false })).source,
+    "Local",
+  );
+  assert.equal(
+    (await coach(me, { ...question, question: "Explain my rank" })).source,
+    "Passport record",
+  );
+  assert.equal(stub.mock.callCount(), 4);
+  stub.mock.mockImplementation(async () => Response.json({}, { status: 503 }));
+  assert.equal((await coach(me, question)).fallback, true);
+});
