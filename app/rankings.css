@@ -1,0 +1,359 @@
+.rankFilters,
+.rankFilters > div,
+.rankBanner,
+.rankLegend,
+.rankSummary,
+.rankBanner small,
+.feedbackLog h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rankFilters {
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.rankFilters > div {
+  gap: 2px;
+  border-radius: 9px;
+  background: #e8e8e4;
+  padding: 4px;
+}
+.rankFilters button {
+  min-height: 42px;
+  padding-inline: 18px;
+  border-radius: 6px;
+}
+.rankFilters button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.rankFilters button[aria-pressed="true"] svg {
+  color: var(--lime);
+}
+.rankFilters select {
+  width: min(45%, 440px);
+  background: white;
+  min-height: 50px;
+  border-radius: 8px;
+  text-overflow: ellipsis;
+}
+.rankBanner {
+  margin: 14px 0 22px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--brand);
+  padding: 32px 40px;
+  border-radius: 15px;
+  color: white;
+  justify-content: space-between;
+}
+.rankBanner:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 620px;
+  height: 620px;
+  top: -195px;
+  left: 5%;
+  background: repeating-conic-gradient(
+    #ffffff59 0deg 0.19deg,
+    transparent 0.19deg 2deg
+  );
+  mask: radial-gradient(
+    closest-side,
+    transparent 78%,
+    black 78.2%,
+    black 87%,
+    transparent 87.2%
+  );
+}
+.rankBanner > div:first-child {
+  max-width: 43%;
+}
+.rankBanner > div:first-child small,
+.actionCard small {
+  font: 13px monospace;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+.rankBanner strong {
+  display: block;
+  margin: 14px 0;
+  font-size: clamp(36px, 4.7vw, 68px);
+  font-weight: 500;
+  letter-spacing: -0.078em;
+  line-height: 1;
+}
+.rankBanner p,
+.rankBanner small {
+  color: white;
+}
+.rankSummary {
+  width: 54%;
+  gap: 0;
+  padding: 22px 0;
+  background: #211e1df5;
+  border-radius: 10px;
+}
+.rankSummary > div {
+  flex: 1;
+  text-align: center;
+}
+.rankSummary > div + div {
+  border-left: 1px solid #ffffff44;
+}
+.rankSummary small {
+  display: block;
+  color: #d8d6d3;
+}
+.rankSummary b {
+  display: block;
+  color: white;
+  font-weight: 500;
+  font-size: clamp(22px, 2.35vw, 36px);
+  letter-spacing: -0.06em;
+}
+.rankSummary > div:first-child b {
+  color: var(--lime);
+}
+.rankSummary em {
+  font: 14px "Inter Variable";
+  letter-spacing: -0.04em;
+}
+.rankColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.rankings .rankColumns .panel,
+.actionCard {
+  padding: clamp(18px, 2vw, 30px);
+  border-radius: 14px;
+}
+.rankColumns .stack {
+  gap: 16px;
+}
+.rankings h2 {
+  font-size: clamp(25px, 2.2vw, 35px);
+  letter-spacing: -0.065em;
+  font-weight: 530;
+}
+.rankLegend i {
+  width: 20px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--brand);
+}
+.rankLegend i + i,
+.scoreTrack span {
+  width: 3px;
+  height: 14px;
+  background: var(--ink);
+}
+.breakdown > button {
+  display: grid;
+  text-align: left;
+  grid-template-columns: 1fr 1.2fr 1fr auto;
+  gap: 14px;
+  padding: 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  min-height: 84px;
+}
+.breakdown > button:hover,
+.breakdown > button[aria-pressed="true"] {
+  background: #f4f1ff;
+  border-color: var(--brand);
+}
+.breakdown > button[aria-pressed="true"] svg {
+  color: var(--brand);
+  transform: rotate(90deg);
+}
+.breakdown > button > div:nth-child(3) {
+  text-align: right;
+}
+.breakdown b {
+  font-size: 16px;
+  font-weight: 580;
+}
+.scoreTrack > div {
+  margin-top: 7px;
+  position: relative;
+  height: 7px;
+  background: #e4e2e8;
+  border-radius: 9px;
+}
+.scoreTrack i {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+  border-radius: inherit;
+}
+.scoreTrack span {
+  position: absolute;
+  top: -4px;
+  border-radius: 3px;
+}
+.skillFocus {
+  padding: 19px;
+  background: var(--paper);
+  border-radius: 10px;
+}
+.skillFocus p,
+.rankRules p,
+.feedbackLog div p {
+  margin-top: 8px;
+}
+.skillFocus button {
+  color: #5125d9;
+  margin-top: 16px;
+}
+.rankRules summary {
+  font-weight: 550;
+}
+.actionCard {
+  background: var(--ink);
+  color: white;
+}
+.actionCard p {
+  color: #dcdad7;
+}
+.actionCard button {
+  background: var(--lime);
+  padding: 13px;
+  color: var(--ink);
+  border-radius: 7px;
+}
+.feedbackLog p {
+  white-space: pre-wrap;
+}
+.feedbackLog svg {
+  color: var(--brand);
+}
+@media (min-width: 851px) and (max-width: 1250px) {
+  .talent:not(.hiring) nav button {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+  .talent:not(.hiring) .who span + span {
+    display: none;
+  }
+}
+@media (min-width: 851px) and (max-width: 1080px) {
+  .talent:not(.hiring) nav button svg {
+    display: none;
+  }
+  .talent:not(.hiring) > header {
+    padding-inline: 16px;
+  }
+  .rankBanner {
+    padding: 25px;
+  }
+  .rankSummary {
+    width: 57%;
+  }
+}
+@media (max-width: 850px) {
+  .talent:not(.hiring) nav button {
+    font-size: clamp(9px, 2.55vw, 11px);
+    min-width: 0;
+  }
+  .talent:not(.hiring) nav button:nth-child(3) {
+    flex: 1.37;
+  }
+  .rankFilters,
+  .rankBanner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .rankFilters > div button {
+    flex: 1;
+    font-size: 13px;
+    gap: 6px;
+    padding: 0 4px;
+  }
+  .rankFilters select,
+  .rankSummary {
+    width: 100%;
+  }
+  .rankBanner {
+    padding: 20px;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .rankBanner > div:first-child {
+    max-width: none;
+  }
+  .rankBanner:before {
+    left: 38%;
+    top: -172px;
+    width: 440px;
+    height: 440px;
+  }
+  .rankBanner strong {
+    margin: 10px 0;
+    font-size: 39px;
+  }
+  .rankBanner p {
+    font-size: 14px;
+  }
+  .rankSummary {
+    padding: 14px 0;
+  }
+  .rankSummary small {
+    font-size: 11px;
+  }
+  .rankSummary em {
+    font-size: 11px;
+  }
+  .rankColumns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .rankColumns .stack {
+    gap: 12px;
+  }
+  .breakdown > button {
+    gap: 10px;
+    padding: 12px;
+    grid-template-columns: 1fr 1fr auto;
+  }
+  .breakdown > button .scoreTrack {
+    grid-row: 2;
+    grid-column: 1/4;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .scoreTrack > div {
+    flex: 1;
+    margin: 0;
+  }
+  .breakdown b {
+    font-size: 14px;
+  }
+  .breakdown small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 440px) {
+  .rankFilters button svg {
+    display: none;
+  }
+  .rankSummary b {
+    font-size: 19px;
+  }
+  .rankSummary small {
+    font-size: 10px;
+  }
+  .rankSummary {
+    margin-inline: -8px;
+    width: auto;
+  }
+  .rankFilters button {
+    white-space: nowrap;
+  }
+}
