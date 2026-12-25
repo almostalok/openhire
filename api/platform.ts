@@ -38,3 +38,14 @@ export function parse<T>(schema: z.ZodType<T>, input: unknown): T {
 const note = z.string().trim().min(12).max(1000);
 const short = z.string().trim().min(1).max(140);
 export const plan = z.enum(["Starter", "Growth", "Scale"]);
+export function scopes(me: Me) {
+  return me.demo
+    ? []
+    : ["assessment", "verification", "billing", "source", "support"].filter(
+        (s) =>
+          (process.env["OH_" + s.toUpperCase() + "_IDS"] || "")
+            .split(",")
+            .map((v) => v.trim())
+            .includes(me.id),
+      );
+}
