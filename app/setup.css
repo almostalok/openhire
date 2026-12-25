@@ -1,0 +1,286 @@
+.alerts {
+  position: relative;
+}
+.alerts i {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #eb6039;
+  border: 1px solid white;
+}
+.alertRow .mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  flex: 0 0 42px;
+}
+.alertRow.urgent {
+  border-color: #edbc94;
+  background: #fff8ef;
+}
+.alertRow.urgent small:nth-child(3) {
+  color: #a53b12;
+}
+@media (min-width: 851px) and (max-width: 1070px) {
+  .workspace .who {
+    max-width: 83px;
+    padding-inline: 10px;
+  }
+}
+.tools {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.tools details[open] {
+  width: 100%;
+}
+.tools summary,
+.rounds summary {
+  padding: 10px 0;
+}
+.accountability strong {
+  font-size: 24px;
+  font-weight: 550;
+}
+.accountability .pair > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 14px;
+}
+.accountability details p,
+.changes p {
+  font-size: 14px;
+  margin: 8px 0;
+}
+.rounds p,
+.changes p {
+  white-space: pre-wrap;
+}
+.rounds:empty {
+  display: none;
+}
+.rounds .inset {
+  border: 1px solid #e2e4f5;
+  background: linear-gradient(135deg, #f0efff, #f8fcff);
+}
+.rounds form {
+  gap: 12px;
+}
+.setup {
+  margin: 25px auto;
+  width: min(100% - 40px, 972px);
+  display: grid;
+  grid-template-columns: minmax(0, 510px) minmax(0, 375px);
+  align-items: center;
+  gap: clamp(30px, 6vw, 86px);
+}
+.setup.signin {
+  display: block;
+  max-width: 460px;
+}
+.setup h1 {
+  font-size: 39px;
+}
+.setup .panel {
+  padding: 32px;
+  gap: 19px;
+}
+.setup .tabs {
+  width: 100%;
+  box-shadow: none;
+  background: #f3f4f8;
+}
+.setup .tabs button {
+  flex: 1;
+}
+.setupProgress .progress {
+  flex: 1;
+}
+.setupProgress small {
+  font-size: 12px;
+}
+.setupSide {
+  display: grid;
+  gap: 18px;
+  text-align: center;
+}
+.setupSide .intro {
+  margin-bottom: 8px;
+}
+.setupSide .summary {
+  text-align: left;
+}
+.setupSide .summary h2 {
+  font-size: 25px;
+  margin-bottom: 15px;
+}
+.setupSide .summary .between {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.paths {
+  display: grid;
+  gap: 8px;
+}
+.paths button {
+  padding: 10px 14px;
+  min-height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  justify-content: flex-start;
+  gap: 13px;
+  font-size: 15px;
+}
+.paths button span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #f1f2fa;
+  color: #47485b;
+}
+.paths button[aria-pressed="true"] {
+  border-color: #7666df;
+  background: #f5f3ff;
+}
+.paths button[aria-pressed="true"] span {
+  background: #6956e5;
+  color: white;
+}
+.paths button > svg {
+  margin-left: auto;
+  color: #6956e5;
+}
+.choice button {
+  padding: 8px 14px;
+}
+.jumpCard,
+.mobileFit {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  gap: 14px;
+  text-align: left;
+  background: #fafbff;
+}
+.jumpCard span,
+.mobileFit span {
+  flex: 1;
+}
+.jumpCard small,
+.mobileFit small {
+  margin-top: 3px;
+}
+.jumpCard svg:first-child,
+.mobileFit svg:first-child {
+  color: #6551ca;
+}
+.mobileFit {
+  display: none;
+}
+.searchBar input {
+  flex: 1;
+}
+.searchBar .link {
+  padding: 6px;
+}
+.queues {
+  margin-top: -15px;
+}
+@media (max-width: 850px) {
+  .setup {
+    max-width: 495px;
+    display: block;
+    margin: 12px auto;
+    width: calc(100% - 28px);
+  }
+  .setupSide {
+    margin: 30px auto 0;
+    max-width: 370px;
+  }
+  .setup .panel {
+    padding: 22px;
+    gap: 16px;
+  }
+  .setup h1 {
+    font-size: 33px;
+  }
+  .setup .tabs button {
+    padding-inline: 6px;
+  }
+  .paths button {
+    padding: 7px 12px;
+    min-height: 48px;
+  }
+  .choice button {
+    padding: 7px 11px;
+  }
+  .mobileFit {
+    display: flex;
+    width: 100%;
+    margin: 12px auto 0;
+    background: #ffffffba;
+    padding: 12px 16px;
+  }
+  .searchBar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .searchBar input {
+    grid-column: span 2;
+  }
+  .searchBar select {
+    max-width: 100%;
+    padding: 8px;
+    font-size: 14px;
+  }
+  .queues {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 5px;
+  }
+  .queues button {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 650px) {
+  .discoverTitle .row {
+    gap: 6px;
+  }
+  .discoverTitle h1 {
+    font-size: clamp(25px, 7.5vw, 34px);
+  }
+  .discoverTitle button.filterToggle {
+    padding: 0;
+    min-width: 40px;
+  }
+  .filterToggle span {
+    display: none;
+  }
+  .discoverTitle button.progressToggle {
+    font-size: 12px;
+    padding: 0 11px;
+    gap: 5px;
+  }
+  .setup .choice {
+    gap: 4px;
+  }
+  .setup .choice button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+}
+@media (max-width: 370px) {
+  .progressToggle svg,
+  .setup .tabs svg {
+    display: none;
+  }
+  .setup .panel {
+    padding: 18px;
+  }
+}
