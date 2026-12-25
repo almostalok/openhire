@@ -111,3 +111,53 @@ export function historyFor(
     },
   };
 }
+export function openForIntake(
+  trial: string | null,
+  demo: boolean,
+  now = Date.now(),
+) {
+  return demo || (!!trial && Date.parse(trial) > now);
+}
+export type Job = {
+  verified?: boolean;
+  paused?: boolean;
+  variable?: number;
+  history?: History;
+  revisions?: Revision[];
+  closed?: boolean;
+  id: string;
+  company: string;
+  title: string;
+  mark: number;
+  city: string;
+  mode: string;
+  experience: string;
+  path: number;
+  skills: string[];
+  weights: number[];
+  description: string;
+  low: number;
+  high: number;
+  bonus: number;
+  benefits: string;
+  bond: string;
+  posted: string;
+  sample: boolean;
+  intern: boolean;
+  lead?: string;
+  position?: string;
+};
+export type SkillResult = { path: number; score: number; taken: string };
+export type Profile = {
+  name: string;
+  project: string;
+  skills: string;
+  years: number;
+  pay: number;
+  preferences?: Preferences;
+};
+export type Preferences = {
+  path: number;
+  mode: "Any" | "On-site" | "Remote" | "Hybrid";
+  kind: "Both" | "Full-time" | "Internship";
+};
