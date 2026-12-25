@@ -1,0 +1,462 @@
+.print4 > div > span {
+  font-size: 20cqw;
+}
+.print3 > div {
+  background: var(--brand);
+}
+.miniBoard {
+  width: 85%;
+  display: grid;
+  gap: 1.2cqw;
+  text-align: left;
+  font-size: 5cqw;
+  font-weight: 500;
+}
+.miniBoard > b {
+  font-size: 10cqw;
+  letter-spacing: -0.07em;
+  line-height: 1.3;
+}
+.miniBoard > div {
+  display: flex;
+  align-items: center;
+  gap: 4cqw;
+  background: #211e1d;
+  color: white;
+  padding: 1.3cqw 4cqw;
+  border-radius: 1.5cqw;
+}
+.miniBoard > div:nth-child(3) {
+  background: var(--lime);
+  color: var(--ink);
+  transform: scale(1.06);
+}
+.miniBoard strong {
+  margin-left: auto;
+}
+.rankLab,
+.identity,
+.publishGrid,
+.reviewGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: 24px;
+  align-items: start;
+}
+.studio .rankLab {
+  width: min(94%, 1180px);
+  margin: 0 auto 6vw;
+  scroll-margin-top: 24px;
+  gap: 14px;
+  align-items: stretch;
+  text-align: left;
+}
+.rankLab > div,
+.rankLab > article,
+.roleProof,
+.idCover,
+.reviewTop,
+.returnCover,
+.entryStudio .setupSide {
+  background: var(--ink);
+  color: white;
+  padding: clamp(24px, 4vw, 60px);
+  border-radius: 15px;
+}
+.rankLab > div,
+.idCover,
+.entryStudio .setupSide {
+  background: var(--brand);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.rankLab > div small,
+.idCover small,
+.roleProof small,
+.returnCover small,
+.reviewTop small,
+.rankPaper small {
+  font: 12px/1.4 monospace;
+  color: var(--lime);
+}
+.studio .rankLab h2,
+.entryStudio .setupSide h2,
+.returnCover h2,
+.identity h1 {
+  font:
+    490 clamp(44px, 5.7vw, 84px)/0.98 "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.078em;
+  margin: 28px 0;
+  color: white;
+}
+.rankLab > div p,
+.entryStudio .setupSide p,
+.idCover p,
+.roleProof p {
+  color: white;
+  font-size: 17px;
+  max-width: 34em;
+}
+.rankLab > div button,
+.idCover button.white {
+  background: var(--lime);
+  border-radius: 6px;
+  padding: 14px 19px;
+  margin-top: 28px;
+  color: var(--ink);
+}
+.rankLab > article {
+  display: grid;
+  align-content: center;
+  gap: 18px;
+  padding: clamp(18px, 3.3vw, 45px);
+}
+.rankLab > article > small {
+  color: #dbd8d6;
+}
+.rankTabs {
+  display: flex;
+  gap: 4px;
+}
+.rankTabs button {
+  flex: 1;
+  border-radius: 32px;
+  background: #423e3d;
+  padding: 12px 4px;
+}
+.rankTabs button[aria-pressed="true"] {
+  background: var(--lime);
+  color: var(--ink);
+}
+.rankPaper {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 24px;
+  border-radius: 10px;
+}
+.rankPaper small {
+  color: var(--brand);
+}
+.rankPaper h3 {
+  font-size: clamp(38px, 4vw, 60px);
+  letter-spacing: -0.07em;
+  font-weight: 510;
+  margin: 6px 0 0;
+}
+.metricLabels,
+.metricLine {
+  display: grid;
+  grid-template-columns: 1fr 26% 20%;
+  gap: 0;
+  text-align: right;
+  width: 100%;
+  padding: 9px 10px;
+  border-top: 1px solid var(--line);
+}
+.metricLabels {
+  margin-top: 18px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.metricLabels span:first-child,
+.metricLine span:first-child {
+  text-align: left;
+}
+.metricLine:hover,
+.metricLine[aria-pressed="true"] {
+  background: var(--lime);
+}
+.formula {
+  width: 100%;
+  background: var(--ink);
+  color: white;
+  border-radius: 6px;
+  padding: 12px 4px;
+  font-size: 13px;
+  margin-top: 6px;
+}
+.careerPlot {
+  display: flex;
+  align-items: flex-end;
+  height: 215px;
+  gap: 3px;
+}
+.careerPlot i {
+  background: #dedadd;
+  flex: 1;
+  border-radius: 6px;
+}
+.careerPlot i:nth-child(3) {
+  background: var(--brand);
+}
+.entryStudio.join {
+  background: var(--paper);
+}
+.entryStudio .setup.signin {
+  display: grid;
+  max-width: 1040px;
+  align-items: center;
+  margin-top: 6vh;
+}
+.returnCover {
+  min-height: 540px;
+  background:
+    linear-gradient(180deg, #23164195, transparent),
+    url(/summit.webp) 68% center/cover;
+}
+.returnCover h2,
+.entryStudio .setupSide h2,
+.identity h1 {
+  font-size: clamp(40px, 4vw, 61px);
+}
+.returnCover span {
+  color: var(--lime);
+  margin-left: 0.15em;
+}
+.entryStudio .setupSide {
+  text-align: left;
+  min-height: 510px;
+  order: -1;
+}
+.entryStudio .setupSide .intro {
+  justify-content: flex-start;
+}
+.entryStudio .journey {
+  border-radius: 14px;
+}
+.entryStudio .setup .paths button,
+.entryStudio .resumeLaunch,
+.entryStudio form > .black.big,
+.entryStudio input:not([type="checkbox"]),
+.entryStudio textarea,
+.publisher input:not([type="checkbox"]),
+.publisher textarea,
+.publisher select,
+.reviewGrid :is(input:not([type="checkbox"]), select, textarea) {
+  border-radius: 8px;
+}
+.entryStudio .setup .paths button[aria-pressed="true"] {
+  background: #eeebff;
+  border-color: var(--brand);
+}
+.entryStudio .setup .paths button[aria-pressed="true"] :is(i, span),
+.entryStudio .setupProgress .progress .filled {
+  background: var(--brand);
+  color: white;
+}
+.entryStudio .setup h1 {
+  font-weight: 530;
+  letter-spacing: -0.065em;
+}
+.identity,
+.publisher {
+  max-width: 1060px;
+}
+.identity .panel,
+.publisher .panel {
+  padding: clamp(18px, 3vw, 38px);
+  gap: 18px;
+}
+.identity details,
+.reviewGrid details,
+.publisher details {
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+}
+.idCover,
+.roleProof {
+  position: sticky;
+  top: 18px;
+  padding: clamp(26px, 3vw, 42px);
+}
+.idCover > span {
+  border-radius: 100%;
+  background: var(--ink);
+  color: var(--lime);
+  font-size: 48px;
+  width: 94px;
+  height: 94px;
+  display: grid;
+  place-items: center;
+  margin-top: 30px;
+}
+.identity h1 {
+  margin: 10px 0 0;
+  max-width: 100%;
+}
+.idCover p {
+  max-width: 100%;
+}
+.publishGrid {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+.publishGrid form h3 {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 24px;
+  letter-spacing: -0.055em;
+}
+.publishGrid form h3:not(:first-child),
+.roleProof h3 {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.publishGrid form h3 span {
+  font: 13px monospace;
+  background: var(--lime);
+  padding: 6px;
+  border-radius: 4px;
+}
+.roleProof h2,
+.reviewTop h2 {
+  font-size: clamp(32px, 3vw, 44px);
+  letter-spacing: -0.065em;
+  color: white;
+}
+.roleProof strong {
+  color: var(--lime);
+  font-size: 21px;
+}
+.roleProof meter {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 9px;
+  margin-top: 7px;
+  background: #514d4b;
+  border: 0;
+  border-radius: 5px;
+}
+.roleProof meter::-webkit-meter-bar {
+  background: #514d4b;
+  border: 0;
+}
+.roleProof meter::-webkit-meter-optimum-value {
+  background: var(--lime);
+}
+dialog:has(.reviewGrid) {
+  width: min(96%, 1020px);
+  max-width: none;
+  border-radius: 18px;
+}
+.sheet:has(.reviewGrid) {
+  padding: 12px;
+  gap: 0;
+}
+.reviewTop {
+  padding: 24px 62px 24px 23px;
+  background: var(--brand);
+}
+.reviewTop h2 {
+  margin: 10px 0;
+}
+.reviewGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 22px 12px;
+  gap: 30px;
+}
+.reviewGrid > div {
+  min-width: 0;
+}
+.reviewGrid .reviewActions {
+  padding-left: 24px;
+  border-left: 1px solid var(--line);
+}
+.reviewGrid > div > h3 {
+  font-size: 23px;
+  letter-spacing: -0.055em;
+}
+.sheet:has(.reviewGrid) .close {
+  background: white;
+  top: 23px;
+  right: 23px;
+}
+@media (max-width: 850px) {
+  .studio .rankLab,
+  .identity,
+  .publishGrid,
+  .reviewGrid,
+  .entryStudio .setup.signin {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .entryStudio .setup.signin {
+    margin: 18px auto;
+    max-width: 510px;
+  }
+  .returnCover,
+  .entryStudio .setupSide {
+    min-height: 0;
+    margin: 0;
+    max-width: none;
+    padding: 20px;
+    background-position: center 57%;
+  }
+  .returnCover h2,
+  .entryStudio .setupSide h2 {
+    font-size: 34px;
+    margin: 10px 0 0;
+  }
+  .entryStudio .setupSide .intro {
+    display: none;
+  }
+  .entryStudio .setupSide p,
+  .rankLab > div p {
+    font-size: 15px;
+  }
+  .rankPaper {
+    padding: 16px;
+  }
+  .rankTabs button {
+    font-size: 12px;
+  }
+  .rankPaper p,
+  .formula {
+    font-size: 12px;
+  }
+  .idCover,
+  .roleProof {
+    position: static;
+  }
+  .idCover > span {
+    display: none;
+  }
+  .idCover button.white {
+    margin-top: 8px;
+  }
+  .reviewGrid .reviewActions {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 18px 0 0;
+  }
+  dialog:has(.reviewGrid) {
+    width: 100%;
+    max-height: 94svh;
+  }
+  .reviewGrid {
+    padding: 16px 6px;
+  }
+  .reviewGrid .pair,
+  .publisher .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .poster p br {
+    display: block;
+  }
+  .poster p {
+    padding-inline: 10px;
+  }
+  .poster mark {
+    padding-inline: 3px;
+  }
+  .poster p {
+    font-size: clamp(12px, 3.55vw, 17px);
+  }
+}
