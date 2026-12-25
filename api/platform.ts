@@ -93,3 +93,42 @@ export function limitFor(state: Workspace) {
 export function closes(trial: string, state: Workspace) {
   return (state.until || "") > trial ? state.until! : trial;
 }
+export async function credentials(me: Me, q: Query = query) {
+  if (me.role !== "candidate" || me.demo) return [];
+  const rows = await q(
+    "select member,data from credentials where member=$1 or (data->>'status'='Verified' and data->>'market'='true' and data->>'taken'>=$2) order by data->>'taken' desc",
+    [me.id, new Date(Date.now() - 367 * day).toISOString()],
+  );
+  return rows
+    .filter((r) => r.member === me.id)
+    .map(({ data: c }: { data: Credential }) => {
+      if (!active(c) || !c.market) return c;
+      const pool = new Map<string, Credential>();
+      for (const r of rows)
+        if (
+          active(r.data) &&
+          r.data.market &&
+          r.data.path === c.path &&
+          r.data.version === c.version &&
+          r.data.score > (pool.get(r.member)?.score ?? -1)
+        )
+          pool.set(r.member, r.data);
+      if (pool.get(me.id)?.id !== c.id) return c;
+      const cohort = [...pool.values()];
+      const parts = (r: Credential) => [r.objective, ...(r.rubric ?? [])];
+      const dimensions = parts(c).map((v, i) =>
+        compareScores(
+          v,
+          cohort.map((r) => parts(r)[i]).filter(Number.isFinite),
+        ),
+      );
+      return {
+        ...c,
+        ...compareScores(
+          c.score!,
+          cohort.map((r) => r.score!),
+        ),
+        dimensions,
+      };
+    });
+}
