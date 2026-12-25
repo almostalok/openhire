@@ -149,3 +149,20 @@ test("Missing evidence, permitted weights and cohort boundaries", () => {
     "2025-02-28T12:00:00.000Z",
   );
 });
+test("Private preferences put relevant openings first without excluding roles", async () => {
+  const { sortRoles } = await import("../dist/shared/catalog.js");
+  const all = [
+    { id: "1", path: 1 },
+    { id: "2", path: 0, mode: "Remote", intern: false },
+    { id: "3", path: 0, mode: "Hybrid", intern: false },
+  ];
+  const prefs = { path: 0, mode: "Hybrid", kind: "Full-time" };
+  assert.deepEqual(
+    sortRoles(all, prefs).map((j) => j.id),
+    ["3", "2", "1"],
+  );
+  assert.deepEqual(
+    sortRoles(all, prefs, ["3"]).map((j) => j.id),
+    ["2", "1", "3"],
+  );
+});
