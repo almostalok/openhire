@@ -40,3 +40,35 @@ test("A text PDF produces the original project line", async () => {
   );
 });
 import { coach } from "../dist/api/coach.js";
+test("Local Word and text imports strip identity lines and preserve exact project evidence", async () => {
+  const line = "Built a React dashboard to compare bus delays.";
+  const archive = zipSync({
+    "word/document.xml": strToU8(
+      "<w:document><w:p><w:t>Dev Kumar</w:t></w:p><w:p><w:t>SQL, JavaScript, C++</w:t></w:p><w:p><w:t>" +
+        line +
+        "</w:t></w:p></w:document>",
+    ),
+    "docProps/core.xml": strToU8("Excel"),
+  });
+  const raw = wordText(archive);
+  const file = new File([archive], "test.docx");
+  assert.equal(await readResume(file), raw);
+  assert.equal(await readResume(new File([line], "example.txt")), line);
+  const draft = resumeDraft(
+    raw +
+      "\nBuilt an app for ABC University\nWrote to dev@example.com about Excel\nNever used Python\nDeveloped for Dev Kumar under NDA.",
+  );
+  assert.deepEqual(draft.projects, [line]);
+  assert.deepEqual(
+    draft.skills.sort(),
+    ["C++", "JavaScript", "React", "SQL"].sort(),
+  );
+  assert(privateLine("Call +91 99999 99999"));
+  assert(privateLine("https://personal.example"));
+  assert(!extractSkills("JavaScript").includes("Java"));
+  assert.throws(() => wordText(zipSync({ "broken.xml": strToU8("no") })));
+  await assert.rejects(
+    readResume(new File([new Uint8Array(5300000)], "big.txt")),
+  );
+  for (let i = 0; i < 5; i++) assert.equal(interview(i).length, 3);
+});
