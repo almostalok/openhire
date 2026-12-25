@@ -74,3 +74,36 @@ export function billingReady() {
     Object.keys(tiers).every((t) => env["OH_PRICE_" + t.toUpperCase()])
   );
 }
+export async function checkout(me: Me, b: any) {
+  check(billingReady() && !me.demo && me.role === "employer");
+  const stripe = new Stripe(env.STRIPE_SECRET_KEY!);
+  const w = await workspace(query, me.id);
+  check(w.verified, "Verify your organization first.");
+  const home = env.OH_PUBLIC_URL!;
+  if (w.customer)
+    return stripe.billingPortal.sessions
+      .create({ customer: w.customer, return_url: home })
+      .then((s) => ({ url: s.url }));
+  const tier = parse(plan, b.plan);
+  const session = await stripe.checkout.sessions.create(
+    {
+      mode: "subscription",
+      line_items: [
+        { quantity: 1, price: env["OH_PRICE_" + tier.toUpperCase()] },
+      ],
+      subscription_data: { metadata: { member: me.id } },
+      success_url: home,
+      cancel_url: home,
+    },
+    {
+      idempotencyKey:
+        "open-hire-" +
+        me.id +
+        "-" +
+        tier +
+        "-" +
+        Math.floor(Date.now() / 600000),
+    },
+  );
+  return { url: session.url };
+}
