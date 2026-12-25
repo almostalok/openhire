@@ -203,3 +203,81 @@ export type Me = {
   demo: boolean;
 };
 export type Comparison = { count: number; rank: number; average?: number };
+export function compareScores(
+  value: number | null,
+  scores: number[],
+): Comparison {
+  const count = scores.length;
+  if (value == null || count < 10) return { count, rank: 0 };
+  return {
+    count,
+    rank: 1 + scores.filter((v) => v > value).length,
+    average: Math.round(scores.reduce((a, b) => a + b, 0) / count),
+  };
+}
+export type Entry = {
+  average?: number;
+  withdrawn?: string;
+  credential?: string;
+  credentialState?: string;
+  changes?: {
+    at: string;
+    reason: string;
+    before: (number | null)[];
+    after: (number | null)[];
+  }[];
+  decisionScores?: (number | null)[];
+  explanations?: string[];
+  offerReply?: string;
+  profileVersion?: number;
+  resultTaken?: string;
+  sharedRank?: string;
+  hasDocument?: boolean;
+  skillRanks?: Comparison[];
+  stages?: Stage[];
+  revision?: number;
+  update?: string;
+  updated?: string;
+  responded?: string;
+  answered?: string;
+  original?: { status: string; scores: (number | null)[]; weights: number[] };
+  decisionWeights?: number[];
+  id: string;
+  job: string;
+  alias: string;
+  profile: Omit<Profile, "pay" | "preferences">;
+  status: string;
+  created: string;
+  due: string;
+  note: string;
+  review: string;
+  answer: string;
+  reviewDue?: string;
+  match: string;
+  score: number | null;
+  coverage: number;
+  rank: number;
+  count: number;
+  scores: (number | null)[];
+  email?: string;
+  messages?: { role: Me["role"]; text: string; time: string }[];
+};
+export type Model = {
+  workspace?: import("./platform").Workspace;
+  credentials?: import("./platform").Credential[];
+  listings?: import("./platform").Listing[];
+  ops?: import("./platform").AdminData;
+  notices?: { id: string; kind: string; created: string }[];
+  billing?: boolean;
+  mailReady?: boolean;
+  sampleSharing?: boolean;
+  documentName?: string;
+  ai?: boolean;
+  practice?: { path: number; completed: string }[];
+  me: Me | null;
+  jobs: Job[];
+  saved: string[];
+  entries: Entry[];
+  results: SkillResult[];
+  stats: (Comparison & { path: number })[];
+};
