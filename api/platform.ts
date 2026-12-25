@@ -267,3 +267,325 @@ export async function publicFeed(jobs: Job[]) {
       return true;
     });
 }
+export async function operate(q: Query, me: Me, action: string, b: any) {
+  const candidate = me.role === "candidate",
+    id = typeof b.id === "string" ? b.id : "";
+  const allowed = (permission: string) =>
+    check(scopes(me).includes(permission), "Operator permission required.");
+  const audit = async (ref: string, details: any = {}) =>
+    q("insert into events(member,kind,record,details) values ($1,$2,$3,$4)", [
+      me.id,
+      action,
+      ref,
+      JSON.stringify(details),
+    ]);
+  if (action === "read") {
+    await q("update notices set seen=true where member=$1", [me.id]);
+    return;
+  }
+  if (action === "clearDocument") {
+    await q(
+      "update applications set data=data-'documentId' where member=$1 and data ? 'documentId'",
+      [me.id],
+    );
+    await q("delete from documents where member=$1", [me.id]);
+    return audit(me.id);
+  }
+  if (action === "retry") {
+    allowed("support");
+    await q(
+      "update notices set state='waiting',tries=0,retry=now() where id=$1 and state='failed'",
+      [id],
+    );
+    return audit(id);
+  }
+  if (action === "import") {
+    allowed("source");
+    const source = parse(short, b.source),
+      domain = parse(short, b.domain);
+    const reference = parse(note, b.permission);
+    await ingest(q, source, domain, b.items);
+    return audit(source, { domain, reference, count: b.items.length });
+  }
+  if (action === "unlist") {
+    allowed("source");
+    await q("delete from listings where source=$1", [parse(short, b.source)]);
+    return audit(b.source);
+  }
+  if (action === "verifyWork") {
+    check(
+      candidate && !me.demo,
+      "Use a personal account for reviewed assessments.",
+    );
+    const path = parse(z.number().int().min(0).max(4), b.path),
+      answers = parse(z.array(z.number().finite()).length(2), b.answers),
+      response = parse(z.string().trim().min(50).max(4000), b.response);
+    check(
+      !privateLine(response, me.profile.name),
+      "Remove personal details before submitting.",
+    );
+    const recent = await q(
+      "select id from credentials where member=$1 and data->>'path'=$2 and (data->>'taken'>$3 or data->>'status' in ('Pending','Disputed'))",
+      [me.id, String(path), new Date(Date.now() - 30 * day).toISOString()],
+    );
+    check(
+      !recent.length,
+      "Allow 30 days and resolve outstanding reviews before retaking.",
+    );
+    let reused: Credential["reused"];
+    if (b.reuse) {
+      const [source] = await q(
+        "select data from credentials where member=$1 and id=$2 for share",
+        [me.id, parse(short, b.reuse)],
+      );
+      check(
+        source && reusable(source.data, path),
+        "Only an active, equivalent conversion task from your own Passport can be reused.",
+      );
+      answers[1] = source.data.answers[1];
+      reused = { from: source.data.path, taken: source.data.taken };
+    }
+    const key = [
+        [2, 2],
+        [11, 5],
+        [25, 6],
+        [200, 5],
+        [15, 75],
+      ][path],
+      cid = randomUUID();
+    const c: Credential = {
+      id: cid,
+      path,
+      taken: now(),
+      answers,
+      response,
+      version: assessmentVersion(path),
+      reused,
+      status: "Pending",
+      objective: answers.reduce((n, v, i) => n + (key[i] === v ? 20 : 0), 0),
+      market: false,
+      due: draftDeadline(),
+    };
+    await q("insert into credentials values($1,$2,$3)", [
+      cid,
+      me.id,
+      JSON.stringify(c),
+    ]);
+    return audit(cid, { source: b.reuse || undefined });
+  }
+  if (["moderate", "dispute", "market"].includes(action)) {
+    const [row] = await q("select * from credentials where id=$1 for update", [
+      id,
+    ]);
+    check(row);
+    const c: Credential = row.data;
+    if (action === "moderate") {
+      allowed("assessment");
+      check(row.member !== me.id && ["Pending", "Disputed"].includes(c.status));
+      const rubric = parse(
+        z.array(z.number().int().min(0).max(20)).length(3),
+        b.rubric,
+      );
+      const explanation = parse(note, b.note);
+      if (c.score != null) c.prior = c.score;
+      c.rubric = rubric;
+      c.score = c.objective + rubric.reduce((x, y) => x + y, 0);
+      c.note = explanation;
+      c.status = process.env.OH_VALIDATED_PATHS?.split(",").includes(
+        String(c.path),
+      )
+        ? "Verified"
+        : "Reviewed";
+      c.due = now();
+      await notify(q, row.member, "Assessment review completed");
+      for (const a of await q(
+        "select a.*,j.owner from applications a join jobs j on j.id=a.job where a.data->>'credential'=$1 for update of a",
+        [id],
+      )) {
+        if (a.data.withdrawn) continue;
+        delete a.data.sharedRank;
+        if (c.status !== "Verified") {
+          a.data.credentialState = c.status;
+          a.data.changes = [
+            ...(a.data.changes || []),
+            {
+              at: now(),
+              reason: "Assessment no longer verified",
+              before: [...a.data.scores],
+              after: [null, ...a.data.scores.slice(1)],
+            },
+          ];
+          a.data.scores[0] = null;
+        } else {
+          reviseEvidence(
+            a.data,
+            c.score,
+            "Standardized result corrected by moderator",
+          );
+          a.data.credentialState = c.status;
+        }
+        await q("update applications set data=$1 where id=$2", [
+          JSON.stringify(a.data),
+          a.id,
+        ]);
+        await notify(q, a.owner, "Shared assessment updated");
+      }
+    } else {
+      check(candidate && row.member === me.id);
+      if (action === "dispute") {
+        check(!c.dispute && c.score != null);
+        c.dispute = parse(note, b.note);
+        c.status = "Disputed";
+        c.due = draftDeadline();
+        await q(
+          "update applications set data=jsonb_set(data-'sharedRank','{credentialState}',to_jsonb('Disputed'::text)) where data->>'credential'=$1",
+          [id],
+        );
+      } else {
+        check(c.status === "Verified");
+        c.market = b.share === true;
+        if (!c.market)
+          await q(
+            "update applications set data=data-'sharedRank' where member=$1 and data->>'credential'=$2",
+            [me.id, id],
+          );
+      }
+    }
+    await q("update credentials set data=$1 where id=$2", [
+      JSON.stringify(c),
+      id,
+    ]);
+    return audit(id, { status: c.status, score: c.score, prior: c.prior });
+  }
+  if (["verifyTeam", "activate"].includes(action)) {
+    allowed(action === "activate" ? "billing" : "verification");
+    check(
+      id !== me.id &&
+        (
+          await q(
+            "select id from members where id=$1 and role='employer' and not demo",
+            [id],
+          )
+        ).length,
+    );
+    const state = await workspace(q, id, true);
+    const reason = parse(note, b.reason);
+    if (action === "verifyTeam") {
+      check(state.proof);
+      state.verified = b.approve === true;
+      state.reason = reason;
+    } else {
+      const tier = parse(plan, b.plan),
+        until = parse(z.string().datetime(), b.until);
+      check(state.requested === tier && until > now() && state.verified);
+      check(
+        (
+          await q(
+            "insert into receipts(id,member) values($1,$2) on conflict do nothing returning id",
+            ["manual:" + reason, id],
+          )
+        ).length,
+        "Payment reference already used.",
+      );
+      Object.assign(state, {
+        plan: tier,
+        until,
+        limit: tiers[tier],
+        requested: undefined,
+      });
+    }
+    await save(q, id, state);
+    await notify(q, id, "Employer account updated");
+    return audit(id, { reason, plan: state.plan, until: state.until });
+  }
+  if (action === "pause") {
+    check(!candidate);
+    const [row] = await q(
+      "select job from jobs where owner=$1 and id=$2 for update",
+      [me.id, id],
+    );
+    check(row);
+    if (!b.paused) await checkCapacity(q, me);
+    await q("update jobs set job=$1 where id=$2", [
+      JSON.stringify({ ...row.job, paused: b.paused === true }),
+      id,
+    ]);
+    return audit(id, { paused: b.paused });
+  }
+  if (["withdraw", "offerReply", "improve", "shareRank"].includes(action)) {
+    check(candidate);
+    const [a] = await q(
+      "select a.*,j.owner,j.job as vacancy from applications a join jobs j on j.id=a.job where a.member=$1 and a.id=$2 for update",
+      [me.id, id],
+    );
+    check(a && !a.data.withdrawn);
+    const d = a.data as Entry;
+    if (action === "withdraw") {
+      check(!d.offerReply);
+      d.withdrawn = now();
+      delete d.sharedRank;
+    }
+    if (action === "offerReply") {
+      check(d.stages?.at(-1)?.outcome === "Offer" && !d.offerReply);
+      d.offerReply = parse(z.enum(["Interested", "Declined"]), b.reply);
+    }
+    if (action === "shareRank") {
+      if (!b.share) delete d.sharedRank;
+      else {
+        const c = (await credentials(me, q)).find((c) => c.id === d.credential);
+        check(
+          c?.rank && c.count,
+          "Share your best current result with at least ten comparable participants.",
+        );
+        d.sharedRank = c.rank + " of " + c.count + " · " + now().slice(0, 10);
+      }
+    }
+    if (action === "improve") {
+      const c = (await credentialsFor(q, me.id, a.vacancy.path)).find(
+        (r) => r.id === b.credential,
+      );
+      check(
+        c &&
+          active(c) &&
+          (d.scores[0] === null || !d.credential || c.score! > d.scores[0]),
+        "Choose an active, improved result.",
+      );
+      reviseEvidence(d, c.score!, "Candidate shared a reviewed result");
+      d.credential = c.id;
+      d.credentialState = c.status;
+      d.resultTaken = c.taken;
+      delete d.sharedRank;
+    }
+    await q("update applications set data=$1 where id=$2", [
+      JSON.stringify(d),
+      id,
+    ]);
+    await notify(q, a.owner, "Application updated");
+    return audit(id);
+  }
+  check(!me.demo);
+  const w = await workspace(q, me.id, true);
+  if (action === "alerts") {
+    check(b.enabled !== true || w.emailVerified, "Confirm your email first.");
+    w.emailAlerts = b.enabled === true;
+  } else if (action === "draft" && candidate)
+    w.draft = parse(z.string().max(600), b.text);
+  else if (action === "stipend" && candidate)
+    w.stipend = parse(z.number().min(0).max(1000), b.minimum);
+  else if (action === "verification" && !candidate) {
+    w.proof = parse(
+      z
+        .string()
+        .url()
+        .max(400)
+        .refine((s) => s.startsWith("https://")),
+      b.proof,
+    );
+    w.verified = false;
+    delete w.reason;
+  } else if (action === "subscribe" && !candidate)
+    w.requested = parse(plan, b.plan);
+  else check(false);
+  await save(q, me.id, w);
+  return audit(me.id);
+}
