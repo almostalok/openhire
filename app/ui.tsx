@@ -175,3 +175,14 @@ export function Sheet({
     </dialog>
   );
 }
+export function Input({
+  title,
+  ...props
+}: { title: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <label>
+      {title}
+      <input required maxLength={100} {...props} />
+    </label>
+  );
+}
