@@ -34,3 +34,11 @@ Use environment variables on the API process and restart after changes. Keep pro
 - Set OH_AUTHORIZED_FEEDS to a JSON array of objects with source, url, domain and permission. The permission field records the license reference. Obtain authorization separately. Each HTTPS endpoint returns a JSON array of up to 500 items with company, title, city, mode, url and expires (UTC ISO date), plus optional pay and eligibility. Links must use the configured domain. Refresh runs every six hours. Listings expire at the supplied time or after seven days without refresh. Remove revoked sources from configuration and unlist them. External applications leave Open Hire and have no platform ranking or feedback guarantee.
 - Set OH_AI=off for fully local checks. See [README](README.md) for optional model setup. AI drafts never submit a hiring decision. The PWA provides an offline fallback. Submissions require connectivity.
 
+## Release gates
+
+Run `pnpm.cmd check`, `pnpm.cmd test` and `pnpm.cmd build`. Tests use synthetic in-memory data. Exercise the [release register](../Open%20Hire%20-%20Delivery%20Roadmap.md) on physical devices and staging separately.
+
+Before a public pilot, validate the five assessment banks and review capacity, review identity redaction and document retention, verify source permissions, and reconcile billing and email delivery in provider sandboxes. The current credential unit is a career-specific assessment. Analytics and marketing share one identical conversion task. Candidates may opt to reuse that verified answer. The destination needs a fresh work sample and review, and expires when the older evidence expires. Other cross-career transfers remain disabled. The current application uses one employer login per workspace. There is no external calendar sync.
+
+Deploy behind HTTPS with provider credentials managed separately. Validate account recovery, rate limits, privacy procedures, accessibility, load and rollback. Test a PostgreSQL custom-format backup with pg_dump and restore with pg_restore into a disposable empty database. Compare application, document and decision event counts and replay an appeal before approving recovery. No real deployment, partner inventory, assessment validation or recovery drill is implied by local test results.
+
