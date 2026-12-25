@@ -166,3 +166,30 @@ test("Private preferences put relevant openings first without excluding roles", 
     ["2", "1", "3"],
   );
 });
+test("Separate 90-day response measures, threshold, expiry and role weights", () => {
+  const now = Date.now(),
+    at = (d) => new Date(now + d * day).toISOString();
+  const cases = Array.from({ length: 19 }, () => ({
+    due: at(-1),
+    responded: at(-2),
+  }));
+  assert.equal(historyFor(cases, now).communication.percent, null);
+  cases.push(
+    { due: at(-2), updated: at(-3), responded: at(-1) },
+    { due: at(-91) },
+    { due: at(1) },
+  );
+  const h = historyFor(cases, now);
+  assert.deepEqual(h.communication, { total: 20, timely: 20, percent: 100 });
+  assert.equal(h.decision.percent, 95);
+  assert.equal(h.feedback.percent, 100);
+  assert.equal(
+    historyFor([{ due: at(-99), reviewDue: at(-1), answered: at(-2) }], now)
+      .decision.timely,
+    1,
+  );
+  assert.equal(openForIntake(at(0), false, now), false);
+  assert.equal(openForIntake(at(1), false, now), true);
+  assert.equal(grade([90, 70], [60, 40]).score, 82);
+  assert.equal(grade([90, 70], [50, 50]).score, 80);
+});
