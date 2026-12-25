@@ -305,3 +305,24 @@ export async function refreshFeeds() {
     }
   }
 }
+export function startJobs() {
+  let running = false,
+    lastFeed = 0;
+  async function tick() {
+    if (running) return;
+    running = true;
+    try {
+      await scheduled();
+      if (Date.now() - lastFeed > 6 * 3600000) {
+        await refreshFeeds();
+        lastFeed = Date.now();
+      }
+    } catch {
+      console.warn("Open Hire worker will retry.");
+    } finally {
+      running = false;
+    }
+  }
+  void tick();
+  return setInterval(tick, 60000);
+}
