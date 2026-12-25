@@ -74,3 +74,14 @@ export async function save(q: Query, id: string, state: Workspace) {
     [id, JSON.stringify(state)],
   );
 }
+export async function notify(
+  q: Query,
+  member: string,
+  kind: string,
+  id: string = randomUUID(),
+) {
+  await q(
+    "insert into notices(id,member,kind) values($1,$2,$3) on conflict do nothing",
+    [id, member, kind],
+  );
+}
