@@ -68,3 +68,9 @@ export async function workspace(
     )[0]?.state || {}
   );
 }
+export async function save(q: Query, id: string, state: Workspace) {
+  await q(
+    "insert into workspaces values ($1,$2) on conflict(member) do update set state=excluded.state",
+    [id, JSON.stringify(state)],
+  );
+}
