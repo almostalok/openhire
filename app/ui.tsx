@@ -139,3 +139,39 @@ export function Arrows({ move }: { move: (n: number) => void }) {
     </div>
   );
 }
+export function Sheet({
+  close,
+  children,
+}: {
+  close: () => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current!;
+    d.showModal();
+    return () => d.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <div className="stack sheet">
+        <button
+          type="button"
+          className="circle close"
+          aria-label="Close"
+          onClick={close}
+        >
+          <X />
+        </button>
+        {children}
+        <div id="dialog-error" role="alert" />
+      </div>
+    </dialog>
+  );
+}
