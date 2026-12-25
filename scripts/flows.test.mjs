@@ -108,3 +108,26 @@ test("Coaching is candidate-only and private practice cannot change a score or a
   assert.deepEqual(recruiter.practice, []);
   await team("coach", question, 403);
 });
+function client() {
+  let cookie = "";
+  return async (
+    action = "state",
+    body = {},
+    status = action === "state" ? 200 : 201,
+  ) => {
+    const res = await fetch(base + action, {
+      method: action === "state" ? "GET" : "POST",
+      headers: {
+        cookie,
+        "content-type": "application/json",
+        "x-open-hire": "web",
+      },
+      body: action === "state" ? undefined : JSON.stringify(body),
+    });
+    const data = await res.json();
+    assert.equal(res.status, status, JSON.stringify(data.message));
+    if (res.headers.has("set-cookie"))
+      cookie = res.headers.get("set-cookie").split(";")[0];
+    return data;
+  };
+}
