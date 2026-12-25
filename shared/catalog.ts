@@ -306,3 +306,15 @@ export function standing(rank: number, count: number) {
           count +
           " people";
 }
+export function grade(scores: (number | null)[], weights: number[]) {
+  const coverage = weights.reduce(
+    (n, w, i) => n + (scores[i] != null ? w : 0),
+    0,
+  );
+  const score = coverage
+    ? Math.round(
+        weights.reduce((n, w, i) => n + (scores[i] ?? 0) * w, 0) / coverage,
+      )
+    : null;
+  return { score, coverage };
+}
