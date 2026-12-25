@@ -883,3 +883,153 @@ export function Score({ entry: e, j }: { entry: Entry; j: Job }) {
     </div>
   );
 }
+export function Tracker({ target }: { target: string }) {
+  const { data, go, run, busy } = useApp();
+  const [current, pick] = useState(target);
+  const [query, search] = useState("");
+  const filtered = data.entries.filter((e) => {
+    const j = data.jobs.find((j) => j.id === e.job);
+    return [j?.title, j?.company, currentStatus(e)]
+      .join(" ")
+      .toLowerCase()
+      .includes(query.trim().toLowerCase());
+  });
+  const selected = filtered.find((e) => e.id === current) ?? filtered[0];
+  return (
+    <section className="desk tracker">
+      <div className="pageTitle">
+        <h1>Applications</h1>
+        <small>
+          {data.entries.length} total ·{" "}
+          {data.entries.filter((e) => nextDue(e)).length} awaiting feedback
+        </small>
+      </div>
+      {!data.entries.length && (
+        <Blank>
+          Once you apply, follow decisions and feedback here.
+          <button onClick={() => go("work")}>
+            Discover roles <ArrowRight />
+          </button>
+        </Blank>
+      )}
+      {!!data.entries.length && (
+        <div className="caseLayout">
+          <div className="caseList">
+            <input
+              type="search"
+              value={query}
+              onChange={(ev) => search(ev.target.value)}
+              placeholder="Search role, company or status"
+              aria-label="Search applications"
+            />
+            <div>
+              {filtered.map((e) => {
+                const j = data.jobs.find((r) => r.id === e.job)!;
+                return (
+                  <button
+                    key={e.id}
+                    aria-pressed={selected.id === e.id}
+                    onClick={() => pick(e.id)}
+                  >
+                    <Mark j={j} />
+                    <span>
+                      {j.title}
+                      <small>
+                        {j.company} · {currentStatus(e)}
+                      </small>
+                    </span>
+                    <ChevronRight />
+                  </button>
+                );
+              })}
+            </div>
+            {!filtered.length && (
+              <button onClick={() => search("")}>
+                No matches · Clear search
+              </button>
+            )}
+          </div>
+          {filtered
+            .filter((e) => e === selected)
+            .map((e) => {
+              const j = data.jobs.find((j) => j.id === e.job)!;
+              return (
+                <article key={e.id} className="panel stack">
+                  <Heading j={j} />
+                  <div className="between">
+                    <b>{currentStatus(e)}</b>
+                    <small>Applied {date(e.created)}</small>
+                  </div>
+                  <Score entry={e} j={j} />
+                  {!e.withdrawn && (
+                    <button
+                      className="white"
+                      onClick={() => go("leaderboard", e.job)}
+                    >
+                      <ChartNoAxesColumn /> Compare skill rankings{" "}
+                      <ArrowRight />
+                    </button>
+                  )}
+                  <Evidence entry={e} job={j} />
+                  <Changes j={j} e={e} />
+                  <Audit j={j} e={e} />
+                  {e.note ? (
+                    <>
+                      <h3>
+                        {e.original
+                          ? "Original screening feedback"
+                          : "Screening feedback"}
+                      </h3>
+                      <p className="bubble">{e.note}</p>
+                      {e.review ? (
+                        <>
+                          <p className="bubble mine">{e.review}</p>
+                          {e.answer ? (
+                            <p className="bubble">{e.answer}</p>
+                          ) : (
+                            <Deadline due={e.reviewDue!} />
+                          )}
+                        </>
+                      ) : (
+                        <details>
+                          <summary>Request a factual review</summary>
+                          <form
+                            className="stack"
+                            onSubmit={(ev) => {
+                              ev.preventDefault();
+                              void run("review", {
+                                id: e.id,
+                                message: new FormData(ev.currentTarget).get(
+                                  "message",
+                                ),
+                              });
+                            }}
+                          >
+                            <Note
+                              title="What evidence should be rechecked?"
+                              name="message"
+                            />
+                            <button disabled={busy} className="black">
+                              Send request
+                            </button>
+                          </form>
+                        </details>
+                      )}
+                    </>
+                  ) : (
+                    !e.withdrawn && <Deadline due={e.due} />
+                  )}
+                  {!e.withdrawn && (
+                    <>
+                      <Thread e={e} j={j} />
+                    </>
+                  )}
+                  <Rounds e={e} />
+                </article>
+              );
+            })}
+        </div>
+      )}
+    </section>
+  );
+}
