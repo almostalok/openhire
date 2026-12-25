@@ -132,3 +132,68 @@ export async function credentials(me: Me, q: Query = query) {
       };
     });
 }
+export async function admin(me: Me) {
+  const permissions = scopes(me);
+  if (!permissions.length) return;
+  const can = (s: string) => permissions.includes(s);
+  const teams =
+    can("verification") || can("billing")
+      ? (
+          await query(
+            "select m.id,m.company,w.state from workspaces w join members m on m.id=w.member where role='employer' and not demo and m.id<>$1",
+            [me.id],
+          )
+        ).map(({ id, company, state: s }) => ({
+          id,
+          company,
+          state: {
+            verified: s.verified,
+            proof: can("verification") ? s.proof : undefined,
+            requested: can("billing") ? s.requested : undefined,
+            plan: s.plan,
+            until: s.until,
+          },
+        }))
+      : [];
+  return {
+    permissions,
+    teams,
+    assessments: can("assessment")
+      ? (
+          await query(
+            "select data from credentials where member<>$1 and data->>'status' in ('Pending','Disputed') order by data->>'due'",
+            [me.id],
+          )
+        ).map((r) => r.data)
+      : [],
+    listingCount: can("source")
+      ? Number((await query("select count(*) n from listings"))[0].n)
+      : 0,
+    failures: can("support")
+      ? await query("select id,kind from notices where state='failed'")
+      : [],
+  };
+}
+export const extensionActions = [
+  "verifyWork",
+  "dispute",
+  "moderate",
+  "market",
+  "verification",
+  "verifyTeam",
+  "subscribe",
+  "activate",
+  "import",
+  "unlist",
+  "alerts",
+  "read",
+  "retry",
+  "draft",
+  "stipend",
+  "pause",
+  "improve",
+  "withdraw",
+  "offerReply",
+  "shareRank",
+  "clearDocument",
+];
