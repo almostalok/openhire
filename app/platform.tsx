@@ -422,3 +422,227 @@ export function Partners() {
     </details>
   );
 }
+export function AccountTools() {
+  const { data, run, busy } = useApp(),
+    me = data.me!,
+    w = data.workspace || {};
+  const [error, warn] = useState("");
+  async function pay(tier: string) {
+    try {
+      const r = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-open-hire": "web" },
+        body: JSON.stringify({ plan: tier }),
+      });
+      const res = await r.json();
+      if (!r.ok) throw Error(res.message);
+      const url = new URL(res.url);
+      if (
+        url.protocol === "https:" &&
+        ["checkout.stripe.com", "billing.stripe.com"].includes(url.hostname)
+      )
+        location.assign(url.href);
+    } catch {
+      warn("Check verification and billing configuration.");
+    }
+  }
+  return (
+    <>
+      {me.role === "employer" ? (
+        <>
+          <div className="inset stack">
+            <b>Hiring activity</b>
+            <small>
+              {data.jobs.filter((j) => !j.closed).length} active roles ·{" "}
+              {data.entries.length} applications ·{" "}
+              {data.entries.filter((e) => e.responded).length} decisions ·{" "}
+              {data.entries.filter((e) => e.status === "Shortlisted").length}{" "}
+              shortlisted
+            </small>
+            <small>
+              {
+                data.entries.filter(
+                  (e) => e.stages?.at(-1)?.outcome === "Offer",
+                ).length
+              }{" "}
+              offers ·{" "}
+              {data.entries.filter((e) => e.review && !e.answer).length} open
+              reviews
+            </small>
+          </div>
+          {!me.demo && (
+            <>
+              <details>
+                <summary>
+                  {w.verified ? "Organization verified" : "Verify organization"}
+                </summary>
+                <form
+                  className="stack"
+                  onSubmit={(ev) => {
+                    ev.preventDefault();
+                    void run("verification", {
+                      proof: new FormData(ev.currentTarget).get("proof"),
+                    });
+                  }}
+                >
+                  <p>
+                    {w.reason ||
+                      (w.proof
+                        ? "Review requested"
+                        : "Provide an official company page showing your affiliation.")}
+                  </p>
+                  <Input
+                    type="url"
+                    name="proof"
+                    title="Company evidence URL"
+                    defaultValue={w.proof}
+                    maxLength={400}
+                  />
+                  <button className="white" disabled={busy}>
+                    Request review
+                  </button>
+                </form>
+              </details>
+              <details>
+                <summary>
+                  Subscription ·{" "}
+                  {w.plan && Date.parse(w.until!) > Date.now()
+                    ? w.plan
+                    : "Trial or restricted"}
+                </summary>
+                <div className="stack">
+                  <small>
+                    {data.billing
+                      ? "Confirm prices and terms at checkout."
+                      : "No online billing configured. Requests require manual payment confirmation. No charge is made here."}
+                  </small>
+                  {Object.entries(tiers).map(([tier, limit]) => (
+                    <button
+                      key={tier}
+                      className="white"
+                      disabled={busy}
+                      onClick={() =>
+                        data.billing
+                          ? pay(tier)
+                          : run("subscribe", { plan: tier })
+                      }
+                    >
+                      {tier} · {limit} active roles
+                    </button>
+                  ))}
+                  {w.requested && <small>{w.requested} requested</small>}
+                  {error}
+                </div>
+              </details>
+            </>
+          )}
+        </>
+      ) : (
+        !me.demo && (
+          <>
+            <form
+              className="stack"
+              onSubmit={(ev) => {
+                ev.preventDefault();
+                void run("stipend", {
+                  minimum: Number(
+                    new FormData(ev.currentTarget).get("minimum"),
+                  ),
+                });
+              }}
+            >
+              <Input
+                type="number"
+                name="minimum"
+                min={0}
+                max={1000}
+                step="0.01"
+                defaultValue={w.stipend || 0}
+                title="Private minimum stipend (₹k per month, 0 to skip)"
+              />
+              <button className="white">Save stipend preference</button>
+            </form>
+            <details>
+              <summary>
+                Original résumé · {data.documentName || "Optional"}
+              </summary>
+              <div className="stack">
+                <small>
+                  This uploads a separate PDF to the local database. Select it
+                  per application. Only shortlisted employers on those
+                  applications get access. Removing it revokes all original
+                  downloads.
+                </small>
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  onChange={async (ev) => {
+                    const f = ev.target.files?.[0];
+                    if (!f) return;
+                    if (f.size > 5242880) {
+                      warn("Maximum size 5 MB.");
+                      return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = () =>
+                      run("document", {
+                        content: String(reader.result).split(",")[1],
+                      });
+                    reader.readAsDataURL(f);
+                  }}
+                />
+                {error}
+                {data.documentName && (
+                  <button
+                    className="white"
+                    onClick={() => run("clearDocument")}
+                  >
+                    Remove all originals
+                  </button>
+                )}
+              </div>
+            </details>
+          </>
+        )
+      )}
+      {!me.demo && data.mailReady && !w.emailVerified && (
+        <details>
+          <summary>Confirm email for reminders</summary>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => run("confirmMail", {})}
+          >
+            Send confirmation code
+          </button>
+          <form
+            onSubmit={(ev) => {
+              ev.preventDefault();
+              void run("confirmMail", {
+                code: new FormData(ev.currentTarget).get("code"),
+              });
+            }}
+          >
+            <label>
+              Code from your email
+              <input name="code" required autoComplete="one-time-code" />
+            </label>
+            <button disabled={busy}>Confirm email</button>
+          </form>
+        </details>
+      )}
+      {!me.demo && w.emailVerified && (
+        <label className="agree">
+          <input
+            type="checkbox"
+            checked={!!w.emailAlerts}
+            onChange={(ev) => run("alerts", { enabled: ev.target.checked })}
+          />
+          Email me generic reminders when email delivery is enabled
+        </label>
+      )}
+      <Operations />
+      {!me.demo && <small>Account ID · {me.id}</small>}
+    </>
+  );
+}
