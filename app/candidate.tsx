@@ -1033,3 +1033,65 @@ export function Tracker({ target }: { target: string }) {
     </section>
   );
 }
+export function Thread({ e, j }: { e: Entry; j: Job }) {
+  const { data, run, busy } = useApp();
+  const [draft, write] = useState("");
+  if (e.status !== "Shortlisted") return null;
+  const me = data.me!,
+    candidate = me.role === "candidate";
+  const name = candidate
+    ? j.sample
+      ? leads[j.mark % 4]
+      : j.company
+    : e.profile.name;
+  return (
+    <section className="thread stack">
+      <div className="between">
+        <div className="row lead compact">
+          {candidate && j.sample && <Photo index={j.mark} />}
+          <b>Chat with {name}</b>
+        </div>
+        <button
+          className="link"
+          type="button"
+          disabled={busy}
+          onClick={() => run("state")}
+        >
+          Refresh
+        </button>
+      </div>
+      {me.demo && <small>Shared demo · Use fictional details only.</small>}
+      {(e.messages || []).map((m, i) => (
+        <p key={i} className={"bubble" + (m.role === me.role ? " mine" : "")}>
+          {m.text}
+          <small>
+            {m.role === me.role ? "You" : name} · {date(m.time)}
+          </small>
+        </p>
+      ))}
+      <form
+        className="row"
+        onSubmit={async (ev) => {
+          ev.preventDefault();
+          if (await run("message", { id: e.id, message: draft })) write("");
+        }}
+      >
+        <input
+          aria-label="Message"
+          placeholder="Write a message…"
+          required
+          maxLength={800}
+          value={draft}
+          onChange={(ev) => write(ev.target.value)}
+        />
+        <button
+          className="black"
+          aria-label="Send message"
+          disabled={busy || !draft.trim()}
+        >
+          <ArrowRight />
+        </button>
+      </form>
+    </section>
+  );
+}
