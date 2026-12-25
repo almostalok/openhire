@@ -268,3 +268,40 @@ export async function scheduled() {
     }
   }
 }
+export async function refreshFeeds() {
+  const feeds = JSON.parse(env.OH_AUTHORIZED_FEEDS || "[]");
+  for (const feed of feeds) {
+    try {
+      const u = new URL(feed.url);
+      if (
+        u.protocol !== "https:" ||
+        !feed.permission ||
+        !feed.source ||
+        !feed.domain
+      )
+        throw Error();
+      const r = await fetch(u, {
+        redirect: "error",
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!r.ok) throw Error();
+      const items = await r.json();
+      await transact(async (q) => {
+        await q("delete from listings where source=$1", [feed.source]);
+        await ingest(q, feed.source, feed.domain, items);
+        await q(
+          "insert into events(member,kind,record,details) values ('worker','import',$1,$2)",
+          [
+            feed.source,
+            JSON.stringify({
+              permission: feed.permission,
+              count: items.length,
+            }),
+          ],
+        );
+      });
+    } catch {
+      console.warn("Partner refresh failed", feed.source);
+    }
+  }
+}
