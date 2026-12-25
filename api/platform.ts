@@ -589,3 +589,15 @@ export async function operate(q: Query, me: Me, action: string, b: any) {
   await save(q, me.id, w);
   return audit(me.id);
 }
+export async function credentialsFor(
+  q: Query,
+  id: string,
+  path: number,
+): Promise<Credential[]> {
+  return (
+    await q(
+      "select data from credentials where member=$1 and data->>'path'=$2 order by (data->>'score')::int desc nulls last",
+      [id, String(path)],
+    )
+  ).map((r) => r.data);
+}
