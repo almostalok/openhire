@@ -1,0 +1,910 @@
+.talent,
+.candidateSetup {
+  --ink: #172822;
+  --muted: #66716e;
+  --line: #e1e6e1;
+  --green: #146347;
+  --black: #172f26;
+  background: #f7f8f5;
+  color: var(--ink);
+}
+.wordmark {
+  font:
+    760 24px/1 "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.065em;
+  justify-self: start;
+  white-space: nowrap;
+}
+.wordmark svg {
+  width: 34px;
+  height: 34px;
+  color: var(--green);
+}
+.talent > header,
+.candidateSetup > header {
+  padding: 16px max(4vw, (100% - 1200px)/2);
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.talent nav {
+  border: 0;
+  box-shadow: none;
+  background: white;
+  padding: 0;
+  gap: 3px;
+}
+.talent nav button {
+  font-weight: 540;
+  white-space: nowrap;
+  padding-inline: 15px;
+}
+.talent nav button.active {
+  color: #13583d;
+  background: #e4f2e8;
+  box-shadow: none;
+}
+.talent nav button:hover,
+.activityLink:hover,
+.pin:hover {
+  background: #eff5f0;
+}
+.talent .who {
+  display: flex;
+  gap: 8px;
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+.talent .who span + span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.initials {
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: #ffdfba;
+  color: #723a15;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  font-size: 14px;
+}
+.talent header .circle {
+  background: #f5f6f3;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+}
+.hub {
+  width: min(92%, 1200px);
+  margin: 28px auto;
+}
+.greeting,
+.journey {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #e0f2fc;
+}
+.greeting:before,
+.journey:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.greeting:after,
+.journey:after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    #e0f2fc 33%,
+    #e0f2fce6 41%,
+    transparent 66%
+  );
+}
+.greeting > div {
+  padding: 28px 40px;
+  width: 56%;
+}
+.greeting h1,
+.journey h2,
+.candidateSetup .setup h1 {
+  font:
+    normal 52px/1.06 Georgia,
+    serif;
+  letter-spacing: -0.052em;
+  color: #122e26;
+}
+.greeting p {
+  font-size: 17px;
+  color: #374e50;
+  margin: 5px 0 18px;
+}
+.greeting button {
+  background: white;
+  border: 1px solid #23333318;
+  border-radius: 30px;
+  padding: 10px 16px;
+  font-size: 13px;
+  box-shadow: 0 2px 4px #1341480a;
+}
+.greeting button svg {
+  width: 16px;
+}
+.hubLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 306px;
+  gap: 26px;
+  align-items: start;
+  margin-top: 28px;
+}
+.hubLayout.single {
+  display: block;
+  max-width: 960px;
+  margin-inline: auto;
+}
+.feed {
+  min-width: 0;
+}
+.feedTitle h2 {
+  font-size: 27px;
+  font-weight: 640;
+}
+.feedTitle h2 span {
+  vertical-align: middle;
+  display: inline-block;
+  font: 600 14px/26px "Inter Variable";
+  letter-spacing: 0;
+  background: #e5ebe4;
+  color: #4f6256;
+  text-align: center;
+  min-width: 27px;
+  border-radius: 20px;
+  padding: 0 6px;
+}
+.displayToggle {
+  display: flex;
+  border: 1px solid var(--line);
+  padding: 3px;
+  border-radius: 13px;
+  background: white;
+}
+.displayToggle button {
+  width: 37px;
+  height: 31px;
+  border-radius: 9px;
+  color: var(--muted);
+}
+.displayToggle button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.findJobs {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0;
+}
+.findJobs label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  border-radius: 14px;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 0 15px;
+  color: var(--muted);
+}
+.findJobs label:focus-within {
+  outline: 2px solid var(--green);
+}
+.findJobs input {
+  min-width: 0;
+  background: none;
+  padding: 0 10px;
+  height: 46px;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  font-weight: 420;
+  font-size: 14px;
+}
+.findJobs .filterToggle {
+  border-radius: 14px;
+  border-color: var(--line);
+  min-width: 48px;
+}
+.hub .searchBar {
+  flex-wrap: wrap;
+}
+.jobGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.opportunity,
+.activity section,
+.passportJump {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 21px;
+  padding: 22px;
+  box-shadow: 0 2px 4px #10281903;
+}
+.opportunity {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.opportunity:hover {
+  border-color: #b1c7b9;
+  box-shadow: 0 4px 20px #24442b09;
+}
+.opportunity .mark {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+.opportunity .row b {
+  font-weight: 630;
+  font-size: 16px;
+}
+.opportunity .row small {
+  font-size: 12px;
+}
+.pin {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin-right: -6px;
+  position: relative;
+  z-index: 1;
+}
+.pin[aria-pressed="true"] {
+  color: var(--green);
+  background: #eaf5ea;
+}
+.pin svg.lucide {
+  width: 22px;
+  height: 22px;
+}
+.opportunity h3 {
+  margin: 19px 0 9px;
+}
+.opportunity h3 button {
+  font:
+    640 22px/1.2 "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.045em;
+  text-align: left;
+}
+.opportunity h3 button:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+}
+.jobMeta,
+.jobMeta span,
+.tags,
+.opportunity footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.jobMeta,
+.tags {
+  flex-wrap: wrap;
+}
+.jobMeta {
+  gap: 6px 16px;
+  color: #5c6962;
+  font-size: 13px;
+}
+.jobMeta svg.lucide,
+.viewJob svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+.jobPay {
+  font-size: 16px;
+  font-weight: 630;
+  margin: 10px 0;
+  color: var(--green);
+}
+.tags {
+  margin: 4px 0 20px;
+}
+.tags span {
+  background: #f2f4f1;
+  color: #45534b;
+  font-size: 12px;
+  letter-spacing: -0.01em;
+  border-radius: 7px;
+  padding: 5px 9px;
+}
+.opportunity footer {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  margin-top: auto;
+  color: #54615b;
+  font-size: 13px;
+  gap: 8px;
+}
+.opportunity footer .photo {
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  background-size: 300% 200%;
+}
+.opportunity footer .person0,
+.opportunity footer .person2 {
+  background-position-x: 12.5%;
+}
+.opportunity footer .person1,
+.opportunity footer .person3 {
+  background-position-x: 87.5%;
+}
+.viewJob {
+  position: relative;
+  flex: none;
+  gap: 4px;
+  margin-left: auto;
+  background: var(--ink);
+  color: white;
+  padding: 10px 15px;
+  border-radius: 40px;
+  font-size: 13px;
+}
+.viewJob:hover,
+.candidateSetup .black:hover {
+  background: #245a43;
+}
+.activity {
+  display: grid;
+  gap: 16px;
+}
+.activity h3 {
+  font-size: 20px;
+}
+.activity .progressToggle {
+  display: grid;
+  place-items: center;
+  background: #eff5ee;
+  color: #255e44;
+  width: 35px;
+  height: 35px;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+}
+.activity .progressToggle span {
+  display: none;
+}
+.activity section > .between {
+  margin-bottom: 12px;
+}
+.activityLink {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 13px 0;
+  color: #415049;
+  border-radius: 6px;
+}
+.activityLink b {
+  margin-left: auto;
+  font-size: 15px;
+  color: var(--ink);
+}
+.activityLink svg:last-child,
+.passportJump svg:last-child {
+  width: 15px;
+  color: #829187;
+}
+.dueNext {
+  display: grid;
+  text-align: left;
+  justify-content: start;
+  gap: 3px;
+  width: 100%;
+  margin-top: 10px;
+  background: #f5f6f3;
+  padding: 13px;
+  border-radius: 12px;
+}
+.dueNext span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.activity .coachPromo {
+  background:
+    radial-gradient(ellipse at 110% 120%, #c3b2fa, transparent 62%), #eeeafe;
+  border-color: #e0d9f4;
+  color: #292242;
+}
+.coachPromo > svg.lucide {
+  width: 31px;
+  height: 31px;
+  color: #6951bd;
+  margin-bottom: 14px;
+}
+.coachPromo p {
+  font-size: 14px;
+  margin: 7px 0 18px;
+  color: #53496b;
+}
+.coachPromo button {
+  background: white;
+  border-radius: 30px;
+  padding: 10px 15px;
+  color: #44357c;
+}
+.passportJump {
+  text-align: left;
+  justify-content: start;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 620;
+}
+.passportJump svg:last-child {
+  margin-left: auto;
+}
+.passportJump small {
+  margin-top: 3px;
+}
+.candidateSetup {
+  background: #fff;
+  padding-bottom: 26px;
+}
+.candidateSetup .setup {
+  width: min(92%, 1160px);
+  margin: 30px auto;
+  grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
+  gap: clamp(36px, 7vw, 102px);
+  align-items: start;
+}
+.journey {
+  min-height: clamp(645px, 81vh, 880px);
+  position: sticky;
+  top: 20px;
+  background: #e7f5fe;
+}
+.journey:before {
+  background-position: 86% bottom;
+  background-size: auto 46%;
+}
+.journey:after {
+  background: linear-gradient(#e7f5fe 54%, transparent 75%);
+}
+.journey > div {
+  padding: clamp(32px, 4vw, 62px);
+}
+.journey p {
+  margin: 13px 0 26px;
+  font-size: 16px;
+  color: #41595a;
+}
+.journey ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.journey li {
+  height: 54px;
+  position: relative;
+}
+.journey li:not(:last-child):after {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 36px;
+  height: 18px;
+  border-left: 1px dashed #7c9a9e;
+}
+.journey button {
+  gap: 14px;
+  font-size: 16px;
+}
+.journey button:disabled {
+  opacity: 1;
+  color: #53696e;
+  font-weight: 450;
+}
+.journey button span {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  width: 36px;
+  border-radius: 50%;
+  border: 1px solid #adcad1;
+  font-size: 14px;
+  background: #ffffff70;
+}
+.journey li[aria-current] button {
+  font-weight: 660;
+  color: var(--ink);
+}
+.journey li[aria-current] span,
+.journey button:enabled span {
+  background: var(--green);
+  color: #fff;
+  border-color: transparent;
+}
+.candidateSetup .setup form.panel {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  padding: 18px 0;
+  max-width: 484px;
+  gap: 16px;
+  width: 100%;
+}
+.candidateSetup .setup h1 {
+  font-size: clamp(32px, 3vw, 42px);
+}
+.candidateSetup .setup h1 + p {
+  font-size: 15px;
+  margin-top: -8px;
+}
+.candidateSetup .progress .filled {
+  background: var(--green);
+}
+.candidateSetup .paths button {
+  border-radius: 14px;
+  min-height: 57px;
+  background: white;
+}
+.candidateSetup .paths button span {
+  background: #f1f3f0;
+  color: #32443b;
+}
+.candidateSetup .paths button i {
+  margin-left: auto;
+  border: 1px solid #cbd4cc;
+  border-radius: 100%;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+}
+.candidateSetup .paths button i svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+.candidateSetup .paths button[aria-pressed="true"] {
+  background: #edf7ef;
+  border-color: var(--green);
+  box-shadow: 0 0 0 0.5px var(--green);
+}
+.candidateSetup .paths button[aria-pressed="true"] :is(i, span) {
+  background: var(--green);
+  color: white;
+  border: 0;
+}
+.candidateSetup .paths button:hover {
+  border-color: var(--green);
+}
+.candidateSetup .resumeLaunch {
+  background: #f7f6fd;
+  border: 1px dashed #cbc2ed;
+  padding: 11px 14px;
+  border-radius: 14px;
+}
+.candidateSetup .resumeLaunch span:first-child {
+  width: 36px;
+  height: 36px;
+  background: #e8e2fd;
+  color: #654bb3;
+  border-radius: 10px;
+}
+.candidateSetup form > .black.big {
+  min-height: 52px;
+  box-shadow: none;
+}
+.candidateSetup .link {
+  color: var(--green);
+}
+.candidateSetup .switchHire {
+  margin-top: -8px;
+  color: #66716e;
+  font-size: 13px;
+}
+@media (max-width: 1120px) {
+  .talent nav button {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .talent nav button svg {
+    display: none;
+  }
+  .talent .who span + span {
+    display: none;
+  }
+  .jobGrid {
+    gap: 12px;
+  }
+  .hubLayout {
+    grid-template-columns: minmax(0, 1fr) 248px;
+    gap: 16px;
+  }
+  .activity section,
+  .opportunity,
+  .passportJump {
+    padding: 17px;
+  }
+  .opportunity h3 button {
+    font-size: 20px;
+  }
+  .greeting:after {
+    background: linear-gradient(90deg, #e0f2fc 27%, transparent 60%);
+  }
+}
+@media (max-width: 960px) {
+  .hubLayout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .activity {
+    grid-template-columns: 1fr 1fr;
+  }
+  .activity section:first-child {
+    grid-row: span 2;
+  }
+  .talent header .refresh {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .talent > header,
+  .candidateSetup > header {
+    padding: 12px 4%;
+  }
+  .talent nav {
+    border-top: 1px solid var(--line);
+    padding: 7px 4px max(8px, env(safe-area-inset-bottom));
+    border-radius: 0;
+    gap: 0;
+  }
+  .talent nav button,
+  .talent nav button.active {
+    flex: 1;
+    padding: 0;
+    font-size: 11px;
+    background: none;
+  }
+  .talent nav button svg.lucide {
+    display: block;
+  }
+  .talent nav button.active {
+    color: var(--green);
+  }
+  .candidateSetup .setup {
+    display: block;
+    max-width: 530px;
+    margin: 18px auto;
+  }
+  .journey {
+    position: relative;
+    top: 0;
+    min-height: 0;
+    height: 122px;
+    border-radius: 18px;
+  }
+  .journey:before {
+    background-size: auto 100%;
+    background-position: right;
+  }
+  .journey:after {
+    background: linear-gradient(90deg, #e7f5fe 25%, transparent 72%);
+  }
+  .journey > div {
+    padding: 22px;
+  }
+  .journey h2 {
+    font-size: 34px;
+  }
+  .journey p,
+  .journey ol {
+    display: none;
+  }
+  .candidateSetup .setup form.panel {
+    max-width: none;
+  }
+  .hub {
+    margin: 18px auto;
+  }
+  .greeting:before {
+    background-size: 85% auto;
+    background-position: right bottom;
+  }
+  .greeting:after {
+    background: linear-gradient(90deg, #e0f2fc 26%, transparent 64%);
+  }
+  .greeting > div {
+    padding: 22px 24px;
+  }
+  .greeting h1 {
+    font-size: 42px;
+  }
+  .greeting p {
+    font-size: 15px;
+  }
+  .hubLayout {
+    margin-top: 22px;
+  }
+}
+@media (max-width: 700px) {
+  .wordmark {
+    font-size: 21px;
+    gap: 6px;
+  }
+  .wordmark svg {
+    width: 29px;
+    height: 29px;
+  }
+  .talent > header,
+  .candidateSetup > header {
+    padding-block: 8px;
+  }
+  .talent header .refresh {
+    display: inline-flex;
+  }
+  .jobGrid,
+  .activity {
+    grid-template-columns: 1fr;
+  }
+  .hub .activity {
+    padding-top: 4px;
+  }
+  .hubLayout {
+    margin-top: 16px;
+  }
+  .greeting {
+    border-radius: 19px;
+  }
+  .greeting > div {
+    width: 70%;
+    padding: 20px;
+  }
+  .greeting h1 {
+    font-size: 35px;
+  }
+  .greeting p {
+    font-size: 14px;
+    margin: 5px 0 16px;
+  }
+  .greeting button {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .greeting:before {
+    background-size: auto 100%;
+    background-position: 80% bottom;
+  }
+  .greeting:after {
+    background: linear-gradient(
+      90deg,
+      #e0f2fc 22%,
+      #e0f2fcd6 39%,
+      transparent 73%
+    );
+  }
+  .feedTitle h2 {
+    font-size: 23px;
+  }
+  .findJobs {
+    margin: 12px 0;
+  }
+  .findJobs .filterToggle {
+    padding: 0;
+  }
+  .findJobs .filterToggle span {
+    display: none;
+  }
+  .findJobs input {
+    height: 44px;
+    font-size: 16px;
+  }
+  .findJobs input::placeholder {
+    font-size: 14px;
+  }
+  .feedTitle .row {
+    gap: 6px;
+  }
+  .feedTitle .progressToggle {
+    padding: 0;
+    width: 40px;
+    min-height: 40px;
+  }
+  .feedTitle .progressToggle span {
+    display: none;
+  }
+  .opportunity {
+    padding: 18px;
+    border-radius: 18px;
+  }
+  .opportunity h3 {
+    margin: 16px 0 8px;
+  }
+  .opportunity .mark {
+    width: 43px;
+    height: 43px;
+  }
+  .opportunity .tags {
+    margin-bottom: 14px;
+  }
+  .candidateSetup .setup {
+    margin: 12px auto;
+  }
+  .candidateSetup .setup form.panel {
+    gap: 13px;
+    padding: 15px 0;
+  }
+  .candidateSetup .setup h1 {
+    font-size: 31px;
+  }
+  .candidateSetup .setup h1 + p {
+    font-size: 14px;
+    margin-top: -5px;
+  }
+  .candidateSetup .paths button {
+    padding: 8px 12px;
+    min-height: 50px;
+  }
+  .candidateSetup .journey {
+    height: 95px;
+  }
+  .candidateSetup .journey > div {
+    padding: 16px 20px;
+  }
+  .candidateSetup .journey h2 {
+    font-size: 29px;
+  }
+  .candidateSetup .resumeLaunch {
+    padding: 9px 12px;
+  }
+  .candidateSetup .setup .choice {
+    gap: 6px;
+  }
+  .candidateSetup .choice button {
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 390px) {
+  .greeting:before {
+    background-position: 76% bottom;
+  }
+  .greeting > div {
+    padding: 16px;
+  }
+  .greeting p {
+    font-size: 13px;
+  }
+  .talent nav button,
+  .talent nav button.active {
+    font-size: 10px;
+  }
+  .jobMeta {
+    gap: 5px 10px;
+  }
+  .viewJob {
+    padding: 10px;
+  }
+  .candidateSetup .setup h1 {
+    font-size: 28px;
+  }
+}
