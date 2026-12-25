@@ -181,3 +181,64 @@ function Progress() {
     </>
   );
 }
+function JobTile({ j }: { j: Job }) {
+  const { data, run, open, busy } = useApp();
+  const saved = data.saved.includes(j.id);
+  const applied = data.entries.some((e) => e.job === j.id);
+  return (
+    <article className="opportunity">
+      <div className="between">
+        <div className="row">
+          <Mark j={j} />
+          <div>
+            <b>{j.company}</b>
+            <small>
+              {j.sample ? "Sample · " : ""}
+              {age(j)}
+            </small>
+          </div>
+        </div>
+        <button
+          disabled={busy}
+          className="pin"
+          aria-pressed={saved}
+          aria-label={
+            (saved ? "Unsave " : "Save ") + j.title + " at " + j.company
+          }
+          onClick={() => run("save", { id: j.id, saved: !saved })}
+        >
+          <Bookmark fill={saved ? "currentColor" : "none"} />
+        </button>
+      </div>
+      <h3>
+        <button onClick={() => open(j)}>{j.title}</button>
+      </h3>
+      <div className="jobMeta">
+        <span>
+          <MapPin />
+          {j.city} · {j.mode}
+        </span>
+        <span>
+          <BriefcaseBusiness />
+          {j.experience}
+        </span>
+      </div>
+      <b className="jobPay">{range(j)}</b>
+      <div className="tags">
+        {j.skills.map((k) => (
+          <span key={k}>{k}</span>
+        ))}
+      </div>
+      <footer>
+        {j.sample && <Photo index={j.mark} />}
+        <span>
+          {j.sample ? leads[j.mark % 4] : j.lead || j.company} is hiring
+        </span>
+        <button className="viewJob" onClick={() => open(j)}>
+          {applied ? "Applied" : "View role"}
+          <ArrowUpRight />
+        </button>
+      </footer>
+    </article>
+  );
+}
