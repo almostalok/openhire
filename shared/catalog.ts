@@ -286,3 +286,10 @@ export function money(amount: number, intern = false) {
     ? "₹" + (amount * 1000).toLocaleString("en-IN")
     : "₹" + amount + "L";
 }
+export function range(job: Job) {
+  return (
+    money(job.low, job.intern) +
+    (job.high !== job.low ? "–" + money(job.high, job.intern) : "") +
+    (job.intern ? " / mo" : " / yr")
+  );
+}
