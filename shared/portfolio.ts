@@ -47,3 +47,15 @@ export function extractSkills(text: string) {
 }
 const identity =
   /@|https?:|www\.|(?:\d[ ()+.-]*){10}|(?:github|linkedin|bitbucket|behance|gitlab)\.|(?:^|\s)[a-z0-9-]+\.(?:com|in|io|org|dev|me|net|co)\b|\b(university|college|school|institute|email|contact|phone|linkedin|address|passport|aadhaar|date of birth|curriculum vitae|iit|nit|bits|cgpa|b\.?tech)\b/i;
+export function privateLine(s: string, name = "") {
+  const words = name
+    .trim()
+    .split(/\s+/)
+    .filter((n) => n.length > 2);
+  return (
+    identity.test(s) ||
+    words.some((w) =>
+      new RegExp("(^|\\W)" + escape(w) + "(\\W|$)", "i").test(s),
+    )
+  );
+}
