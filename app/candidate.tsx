@@ -852,3 +852,34 @@ export function Details({ j }: { j: Job }) {
     </Sheet>
   );
 }
+export function Score({ entry: e, j }: { entry: Entry; j: Job }) {
+  return (
+    <div className="inset stack">
+      <div className="between">
+        <h3>{e.score === null ? "Awaiting evidence" : e.score + "/100"}</h3>
+        <small>{e.coverage}% evidence coverage</small>
+      </div>
+      {j.skills.map((s, i) => (
+        <div key={s} className="between">
+          <span>
+            {s} · {j.weights[i]}%
+            {e.skillRanks?.[i].rank ? (
+              <small>
+                {standing(e.skillRanks[i].rank, e.skillRanks[i].count)}
+              </small>
+            ) : null}
+          </span>
+          <b>{e.scores[i] ?? "Pending"}</b>
+        </div>
+      ))}
+      <small>
+        {e.withdrawn
+          ? "Withdrawn · Excluded from comparisons"
+          : e.score !== null
+            ? standing(e.rank, e.count) + " · Same evidence coverage"
+            : "Ranking begins with your first scored skill."}{" "}
+        Rankings are advisory.
+      </small>
+    </div>
+  );
+}
