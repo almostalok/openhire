@@ -115,3 +115,27 @@ test("Email reminders require a confirmed address and explicit opt-in", async ()
     mailer.createTransport = original;
   }
 });
+test("Organization approval and paid access are operator-only and payment references single-use", async () => {
+  await assert.rejects(team("publish", job));
+  await team("verification", { proof: "https://example.org/about" });
+  const review = {
+    id: employer,
+    reason: "Organization checked against register",
+    approve: true,
+  };
+  await assert.rejects(team("verifyTeam", review));
+  await ops("verifyTeam", review);
+  assert.equal((await team()).workspace.verified, true);
+  await team("subscribe", { plan: "Growth" });
+  const payment = {
+    id: employer,
+    reason: "test payment reference",
+    plan: "Growth",
+    until: new Date(Date.now() + 40 * 86400000).toISOString(),
+  };
+  await assert.rejects(user("activate", payment));
+  await ops("activate", payment);
+  assert.equal((await team()).workspace.limit, 10);
+  await team("subscribe", { plan: "Growth" });
+  await assert.rejects(ops("activate", payment), /already used/);
+});
