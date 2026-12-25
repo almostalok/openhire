@@ -248,3 +248,22 @@ export async function ingest(
     );
   }
 }
+export async function publicFeed(jobs: Job[]) {
+  const key = (j: { title: string; company: string; city: string }) =>
+    [j.title, j.company, j.city]
+      .map((s) => s.toLowerCase().replace(/\s+/g, " "))
+      .join("|");
+  const seen = new Set(jobs.filter((j) => !j.closed && !j.sample).map(key));
+  return (
+    await query(
+      "select data from listings where data->>'expires'>$1 and data->>'checked'>$2 order by data->>'checked' desc",
+      [now(), new Date(Date.now() - 7 * day).toISOString()],
+    )
+  )
+    .map((r) => r.data as Listing)
+    .filter((r) => {
+      if (seen.has(key(r))) return false;
+      seen.add(key(r));
+      return true;
+    });
+}
