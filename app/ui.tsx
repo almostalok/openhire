@@ -110,3 +110,16 @@ export function age(j: Job) {
   const n = Math.floor((Date.now() - Date.parse(j.posted)) / day);
   return n <= 0 ? "Today" : n === 1 ? "Yesterday" : n + " days ago";
 }
+export function Heading({ j }: { j: Job }) {
+  return (
+    <div className="row">
+      <Mark j={j} />
+      <div>
+        <h3>{j.title}</h3>
+        <small>
+          {j.company} · {j.city} · {j.mode}
+        </small>
+      </div>
+    </div>
+  );
+}
