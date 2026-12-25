@@ -193,3 +193,26 @@ test("Separate 90-day response measures, threshold, expiry and role weights", ()
   assert.equal(grade([90, 70], [60, 40]).score, 82);
   assert.equal(grade([90, 70], [50, 50]).score, 80);
 });
+test("Demo sees synthetic jobs and private standing", async () => {
+  const demo = client();
+  const m = await demo("demo", { role: "candidate" });
+  assert.equal(m.stats[0].count, 13);
+  assert.equal(m.stats[0].average, 78);
+  assert.equal(m.entries[0].coverage, 100);
+  assert.equal(m.entries[0].score, 84);
+  assert.equal(m.entries[0].skillRanks[0].average, 78);
+  assert.ok(m.entries[0].skillRanks.every((s) => s.rank > 0 && s.count === 13));
+  const state = await demo("apply", { id: "sample-0", share: true });
+  assert.equal(state.entries.find((e) => e.job === "sample-0").rank, 4);
+  assert.equal(state.jobs.length, 8);
+  const role = state.entries.find((e) => e.job === "sample-0");
+  assert.equal(role.average, 78);
+  assert.equal(role.skillRanks[0].average, 78);
+  assert.equal(role.skillRanks[1].average, undefined);
+  const withheld = await demo("apply", { id: "sample-1" });
+  assert.equal(withheld.entries.find((e) => e.job === "sample-1").score, null);
+  assert.equal(
+    withheld.entries.find((e) => e.job === "sample-1").average,
+    undefined,
+  );
+});
