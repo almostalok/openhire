@@ -90,3 +90,6 @@ export function limitFor(state: Workspace) {
     ? state.limit || 3
     : 3;
 }
+export function closes(trial: string, state: Workspace) {
+  return (state.until || "") > trial ? state.until! : trial;
+}
