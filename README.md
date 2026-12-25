@@ -59,3 +59,10 @@ The Discover tab includes My activity with a progress shortcut for deadlines, pr
 - Sample checks can be repeated after 30 days and expire after 12 months. Applications keep their submitted score. Questions and practice answers are public examples. These checks cannot be used as trusted credentials.
 - Employer review accepts an optional manual score for the second and third skills and requires written reasoning. Initial feedback is due in seven calendar days. A factual review request opens a five-day response window. This implementation records explanations and messages. The employer can uphold the original decision or revise reviewer-owned scores and promote a declined applicant to the shortlist. The original review and the correction remain visible.
 
+## Design and remaining work
+
+The [public Tal guide](https://tal.club/how-it-works) and [published mobile screens](https://apps.apple.com/in/app/tal-tech-startup-hiring/id6785855481) informed the short introduction, project-first profile, recruiter portraits, stacked role cards, mobile actions and conversation view. The local onboarding and review flows are Open Hire designs. No authenticated Tal session was accessed.
+
+Personal accounts support reviewed work, private documents, application-specific sharing and corrections. Employers have a verification queue, hiring metrics, comparison and feedback assistance, intake controls, subscription requests and optional hosted checkout. Expired access blocks new intake while existing cases remain actionable. Confirmed interviews support calendar file export. Live provider delivery and public launch readiness still require verification.
+
+See the [technical blueprint](../Open%20Hire%20-%20Technical%20Blueprint.md) and [delivery roadmap](../Open%20Hire%20-%20Delivery%20Roadmap.md) for the full plan.
