@@ -124,3 +124,8 @@ function read<T>(schema: z.ZodType<T>, body: unknown): T {
   if (!r.success) throw new BadRequestException(r.error.issues[0].message);
   return r.data;
 }
+function deny(error: string): never {
+  throw new ForbiddenException(error);
+}
+const token = (req: any) =>
+  req.headers.cookie?.match(/(?:^|;\s*)oh=([\w-]+)/)?.[1] || "";
