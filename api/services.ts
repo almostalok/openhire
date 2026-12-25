@@ -66,3 +66,11 @@ export async function confirmMail(me: Me, code?: unknown) {
   });
   check(valid, "Invalid or expired code.");
 }
+export function billingReady() {
+  return !!(
+    env.STRIPE_SECRET_KEY &&
+    env.STRIPE_WEBHOOK_SECRET &&
+    env.OH_PUBLIC_URL &&
+    Object.keys(tiers).every((t) => env["OH_PRICE_" + t.toUpperCase()])
+  );
+}
