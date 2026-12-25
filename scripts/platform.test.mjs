@@ -213,3 +213,25 @@ test("Reviewed work, correction, private PDF access and withdrawal", async () =>
   await services.scheduled();
   assert.equal((await user("read")).notices.length, 0);
 });
+test("Source controls enforce domain, freshness and canonical listing identity", async () => {
+  const item = {
+    company: "Company",
+    city: "Mumbai",
+    title: "Developer",
+    mode: "Remote",
+    url: "https://example.org/jobs/1",
+    expires: new Date(Date.now() + 86400000).toISOString(),
+  };
+  const feed = {
+    source: "Partner",
+    domain: "example.org",
+    permission: "test reference 001",
+    items: [item, { ...item, url: item.url + "?utm_source=duplicated" }],
+  };
+  await assert.rejects(team("import", feed));
+  await assert.rejects(ops("import", { ...feed, domain: "other.example.org" }));
+  await ops("import", feed);
+  assert.equal((await user()).listings.length, 1);
+  await ops("unlist", feed);
+  assert.equal((await user()).listings.length, 0);
+});
