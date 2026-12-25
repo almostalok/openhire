@@ -1095,3 +1095,14 @@ export function Thread({ e, j }: { e: Entry; j: Job }) {
     </section>
   );
 }
+export function Deadline({ due }: { due: string }) {
+  return (
+    <small>
+      <Clock3 />{" "}
+      {+new Date(due) < Date.now()
+        ? "Overdue · Still open since "
+        : "Response due by "}
+      {date(due)} IST
+    </small>
+  );
+}
