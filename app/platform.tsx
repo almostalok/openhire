@@ -646,3 +646,90 @@ export function AccountTools() {
     </>
   );
 }
+export function Evidence({ entry: e, job: j }: { entry: Entry; job: Job }) {
+  const { data, run, busy } = useApp(),
+    candidate = data.me?.role === "candidate";
+  const credential = data.credentials?.find(
+    (c) =>
+      c.path === j.path &&
+      active(c) &&
+      (!e.credential || c.score! > (e.scores[0] ?? -1)),
+  );
+  return (
+    <>
+      {e.credentialState && <small>Passport · {e.credentialState}</small>}
+      {e.sharedRank && <small>Shared career rank · {e.sharedRank}</small>}
+      {e.hasDocument && (
+        <a href={"/api/document/" + e.id} download>
+          Download submitted original
+        </a>
+      )}
+      {e.explanations?.map((s, i) => (
+        <p key={i} className="bubble">
+          {s}
+        </p>
+      ))}
+      {e.changes?.map((v, i) => (
+        <small key={i}>
+          {date(v.at)} · {v.reason} · {v.before[0] ?? "Pending"} → {v.after[0]}
+        </small>
+      ))}
+      {e.offerReply && <b>Offer response · {e.offerReply}</b>}
+      {candidate && !e.withdrawn && (
+        <>
+          {credential && (
+            <button
+              className="white"
+              onClick={() =>
+                run("improve", { id: e.id, credential: credential.id })
+              }
+            >
+              Share updated result · {credential.score}/100
+            </button>
+          )}
+          {e.credential && (
+            <button
+              className="white"
+              onClick={() =>
+                run("shareRank", { id: e.id, share: !e.sharedRank })
+              }
+            >
+              {e.sharedRank
+                ? "Stop sharing career rank"
+                : "Share career rank with this employer"}
+            </button>
+          )}
+          {!e.offerReply && e.stages?.at(-1)?.outcome === "Offer" && (
+            <div className="pair">
+              {["Interested", "Declined"].map((reply) => (
+                <button
+                  key={reply}
+                  className="white"
+                  onClick={() => run("offerReply", { id: e.id, reply })}
+                >
+                  {reply}
+                </button>
+              ))}
+            </div>
+          )}
+          {!e.offerReply && (
+            <details>
+              <summary>Application options</summary>
+              <small>
+                Withdrawal is final for this opening. Existing review requests
+                stay open.
+              </small>
+              <button
+                disabled={busy}
+                className="white"
+                onClick={() => run("withdraw", { id: e.id })}
+              >
+                Confirm withdrawal
+              </button>
+            </details>
+          )}
+        </>
+      )}
+    </>
+  );
+}
