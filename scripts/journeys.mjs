@@ -228,5 +228,8 @@ export async function journeys(base, origin, inbox) {
   await step("Show progress to the candidate", async () => {
     assert.equal((await user.entry()).update, message);
   });
+  await step("Prevent duplicate progress updates", async () => {
+    await team.reject("update", { id, message });
+  });
   console.log("Staging journey checks passed:", passed);
 }
