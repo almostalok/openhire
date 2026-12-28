@@ -165,5 +165,8 @@ export async function journeys(base, origin, inbox) {
     credential = (await user("verifyWork", work)).credentials[0];
     assert.equal(credential.status, "Pending");
   });
+  await step("Reject duplicate assessment attempts", async () => {
+    await user.reject("verifyWork", work);
+  });
   console.log("Staging journey checks passed:", passed);
 }
