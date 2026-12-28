@@ -219,5 +219,8 @@ export async function journeys(base, origin, inbox) {
   await step("Exclude unrelated employers from applications", async () => {
     assert.equal(await ops.entry(), undefined);
   });
+  await step("Reject premature candidate chat", async () => {
+    await user.reject("message", { id, message });
+  });
   console.log("Staging journey checks passed:", passed);
 }
