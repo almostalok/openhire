@@ -82,5 +82,8 @@ export async function journeys(base, origin, inbox) {
     approval = { id: employer, approve: true, reason: "Reviewed synthetic company evidence" };
     await team.reject("verifyTeam", approval);
   });
+  await step("Approve the organization as reviewer", async () => {
+    await ops("verifyTeam", approval);
+  });
   console.log("Staging journey checks passed:", passed);
 }
