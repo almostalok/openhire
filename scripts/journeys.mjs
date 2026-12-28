@@ -252,5 +252,8 @@ export async function journeys(base, origin, inbox) {
   await step("Reveal candidate contact on shortlist", async () => {
     assert.equal((await team.entry()).email, user.email);
   });
+  await step("Expose consented PDF after shortlist", async () => {
+    assert.ok((await team.entry()).hasDocument);
+  });
   console.log("Staging journey checks passed:", passed);
 }
