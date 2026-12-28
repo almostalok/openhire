@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { setTimeout as delay } from "node:timers/promises";
+
+export async function journeys(base, origin, inbox) {
+  function actor(email) {
+    let cookie = "";
+    async function call(action, body = {}, denied = false) {
+      const res = await fetch(base + "/api/" + action, {
+        method: action === "state" ? "GET" : "POST",
+        headers: { cookie, origin, "content-type": "application/json", "x-open-hire": "web" },
+        body: action === "state" ? undefined : JSON.stringify(body),
+        signal: AbortSignal.timeout(6000),
+      });
+      const result = await res.json();
+      if (denied) {
+        assert.ok([400,401,403,404,409,422].includes(res.status), action + " returned " + res.status);
+        return;
+      }
+      assert.ok(res.ok, action + " " + res.status + " " + result.message);
+      if (res.headers.has("set-cookie")) cookie = res.headers.get("set-cookie").split(";")[0];
+      return result;
+    }
+    call.email = email;
+    call.reject = (action, body) => call(action, body, true);
+    call.entry = async () => (await call("state")).entries.find(e => e.id === id);
+    return call;
+  }
+  const user = actor("journey@example.org"), team = actor("studio@example.org"), ops = actor("ops@example.org");
+  const password = "only for these tests";
+  const profile = { name: "Journey Tester", skills: "SQL", pay: 6, years: 1, project: "Reporting pipeline with daily sales totals" };
+  const candidate = { role: "candidate", email: user.email, profile, password };
+  const company = { role: "employer", email: team.email, company: "Journey Studio", password };
+  const job = {
+    title: "Reporting Analyst", description: "Produce a weekly retail sales dashboard.",
+    path: 1, city: "Mumbai", mode: "Hybrid", experience: "0-2 years",
+    weights: [40,35,25], low: 5, high: 9, intern: false,
+    benefits: "Health insurance", bonus: 1, bond: "None",
+  };
+  const work = { path: 1, answers: [11,5], response: "Validate dates and remove duplicate sales before reconciling daily totals." };
+  const message = "Please check the reconciliation of weekly sales totals.";
+  let employer, approval, credential, review, vacancy, application, id, round, interview, time;
+  let passed = 0;
+  async function step(name, run) {
+    try {
+      await run();
+      passed++;
+    } catch (error) {
+      throw new Error(name, { cause: error });
+    }
+  }
+  await step("Reject anonymous job posting", async () => {
+    await team.reject("publish", job);
+  });
+  console.log("Staging journey checks passed:", passed);
+}
