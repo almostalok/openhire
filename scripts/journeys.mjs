@@ -168,5 +168,9 @@ export async function journeys(base, origin, inbox) {
   await step("Reject duplicate assessment attempts", async () => {
     await user.reject("verifyWork", work);
   });
+  await step("Prevent employer moderation", async () => {
+    review = { id: credential.id, rubric: [12,14,16], note: message };
+    await team.reject("moderate", review);
+  });
   console.log("Staging journey checks passed:", passed);
 }
