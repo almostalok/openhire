@@ -216,5 +216,8 @@ export async function journeys(base, origin, inbox) {
   await step("Keep credential identifiers private", async () => {
     assert.equal((await team.entry()).credential, undefined);
   });
+  await step("Exclude unrelated employers from applications", async () => {
+    assert.equal(await ops.entry(), undefined);
+  });
   console.log("Staging journey checks passed:", passed);
 }
