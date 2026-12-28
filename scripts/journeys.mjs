@@ -88,5 +88,8 @@ export async function journeys(base, origin, inbox) {
   await step("Show approval in employer workspace", async () => {
     assert.ok((await team("state")).workspace.verified);
   });
+  await step("Reject an incomplete listing", async () => {
+    await team.reject("publish", { title: job.title });
+  });
   console.log("Staging journey checks passed:", passed);
 }
