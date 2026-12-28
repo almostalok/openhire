@@ -187,5 +187,8 @@ export async function journeys(base, origin, inbox) {
   await step("Show career dimension cohort size", async () => {
     assert.equal((await user("state")).credentials[0].dimensions[0].count, 10);
   });
+  await step("Upload a synthetic PDF fixture", async () => {
+    await user("document", { content: Buffer.from("%PDF-1.4\n%%EOF").toString("base64") });
+  });
   console.log("Staging journey checks passed:", passed);
 }
