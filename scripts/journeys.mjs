@@ -334,5 +334,9 @@ export async function journeys(base, origin, inbox) {
   await step("Prevent duplicate acceptance", async () => {
     await user.reject("accept", { id, stage: interview });
   });
+  await step("Complete the confirmed interview", async () => {
+    await delay(Math.max(0,time-Date.now()+100));
+    await team("complete", { id, stage: interview });
+  });
   console.log("Staging journey checks passed:", passed);
 }
