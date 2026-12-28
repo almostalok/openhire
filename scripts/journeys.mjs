@@ -249,5 +249,8 @@ export async function journeys(base, origin, inbox) {
   await step("Shortlist with structured ratings", async () => {
     await team("decision", { id, status: "Shortlisted", message, ratings: [70,null] });
   });
+  await step("Reveal candidate contact on shortlist", async () => {
+    assert.equal((await team.entry()).email, user.email);
+  });
   console.log("Staging journey checks passed:", passed);
 }
