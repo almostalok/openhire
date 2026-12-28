@@ -95,5 +95,8 @@ export async function journeys(base, origin, inbox) {
     vacancy = (await team("publish", job)).jobs[0].id;
     assert.ok(vacancy);
   });
+  await step("Expose active jobs to visitors", async () => {
+    assert.ok((await user("state")).jobs.some(j => j.id === vacancy));
+  });
   console.log("Staging journey checks passed:", passed);
 }
