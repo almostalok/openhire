@@ -178,5 +178,8 @@ export async function journeys(base, origin, inbox) {
   await step("Combine automated and human scores", async () => {
     assert.equal((await user("state")).credentials[0].score, 82);
   });
+  await step("Enable selective market sharing", async () => {
+    await user("market", { id: credential.id, share: true });
+  });
   console.log("Staging journey checks passed:", passed);
 }
