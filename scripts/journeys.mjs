@@ -350,5 +350,8 @@ export async function journeys(base, origin, inbox) {
   await step("End the candidate session", async () => {
     assert.equal((await user("logout")).me, null);
   });
+  await step("Restore candidate application after login", async () => {
+    assert.equal((await user("login", candidate)).entries[0].id, id);
+  });
   console.log("Staging journey checks passed:", passed);
 }
