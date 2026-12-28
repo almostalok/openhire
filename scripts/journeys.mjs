@@ -113,5 +113,8 @@ export async function journeys(base, origin, inbox) {
   await step("Block unverified document upload", async () => {
     await user.reject("document", { content: "bad" });
   });
+  await step("Require confirmation for alert opt in", async () => {
+    await user.reject("alerts", { enabled: true });
+  });
   console.log("Staging journey checks passed:", passed);
 }
