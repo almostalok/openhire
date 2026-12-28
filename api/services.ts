@@ -18,6 +18,55 @@ import {
 const env = process.env;
 const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
+export async function requestRecovery(email: string) {
+  if (!env.OH_SMTP_URL || !env.OH_MAIL_FROM)
+    throw new BadRequestException("Email recovery is unavailable.");
+  const code = randomBytes(16).toString("hex");
+  const [row] = await query(
+    "insert into recovery_codes(member,digest) select id,$2 from members where email=$1 and not demo on conflict(member) do update set digest=excluded.digest,sent=now(),attempts=0 where recovery_codes.sent<now()-interval '2 minutes' returning member",
+    [email, digest(code)],
+  );
+  if (!row) return;
+  void nodemailer
+    .createTransport(env.OH_SMTP_URL)
+    .sendMail({
+      from: env.OH_MAIL_FROM,
+      to: email,
+      subject: "Reset your Open Hire password",
+      text:
+        "Your single-use reset code is " +
+        code +
+        ". It expires in ten minutes. If you did not request this, ignore this email.",
+    })
+    .catch(() => console.error("Password recovery delivery failed"));
+}
+export async function recover(
+  email: string,
+  code: string,
+  derive: (id: string) => Promise<string>,
+) {
+  const ok = await transact(async (q) => {
+    const [m] = await q(
+      "select id from members where email=$1 and not demo for update",
+      [email],
+    );
+    if (!m) return false;
+    const [r] = await q(
+      "update recovery_codes set attempts=attempts+1 where member=$1 and attempts<5 and sent>now()-interval '10 minutes' returning digest",
+      [m.id],
+    );
+    if (!r || r.digest !== digest(code.trim().toLowerCase())) return false;
+    await q("update members set secret=$1 where id=$2", [
+      await derive(m.id),
+      m.id,
+    ]);
+    await q("delete from sessions where member=$1", [m.id]);
+    await q("delete from recovery_codes where member=$1", [m.id]);
+    await q("delete from mail_codes where member=$1", [m.id]);
+    return true;
+  });
+  check(ok, "Invalid or expired reset code.");
+}
 export async function confirmMail(me: Me, code?: unknown) {
   check(
     !me.demo && env.OH_SMTP_URL && env.OH_MAIL_FROM,
@@ -200,6 +249,10 @@ export async function download(me: Me, id: string, res: any) {
   res.end(Buffer.from(r.content));
 }
 export async function scheduled() {
+  await query(
+    "delete from recovery_codes where sent<now()-interval '10 minutes'",
+  );
+  await query("delete from sessions where expires<=now()");
   await query("delete from auth_limits where expires<=now()");
   await query(
     "delete from mail_codes where sent < now()-interval '10 minutes'",
