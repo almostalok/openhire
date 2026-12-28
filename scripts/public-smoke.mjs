@@ -1,15 +1,28 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { mailbox } from "./staging-mail.mjs";
+import { journeys } from "./journeys.mjs";
+import pg from "pg";
 
 export async function smoke(database) {
   const origin = "https://staging.example.org";
+  const db = new pg.Client({ connectionString: database });
+  await db.connect();
+  let reviewer;
+  try {
+    reviewer = (await db.query("select id from members where email='ops@example.org'")).rows[0].id;
+  } finally {
+    await db.end();
+  }
+  const inbox = await mailbox();
   const child = spawn(process.execPath, ["dist/api/main.js"], {
     env: {
       SystemRoot: process.env.SystemRoot || "", PATH: process.env.PATH,
       DATABASE_URL: database, PORT: "0", OH_WORKER: "external",
       OH_PUBLIC_DEPLOYMENT: "1", OH_DEMO: "0", OH_REQUIRE_VERIFICATION: "1",
-      OH_PUBLIC_URL: origin, OH_AI: "off", OH_SMTP_URL: "smtp://example.invalid",
+      OH_PUBLIC_URL: origin, OH_AI: "off", OH_SMTP_URL: inbox.url,
+      OH_VERIFICATION_IDS: reviewer, OH_ASSESSMENT_IDS: reviewer, OH_VALIDATED_PATHS: "1",
       OH_MAIL_FROM: "test@example.invalid",
     },
     stdio: ["ignore", "pipe", "inherit"],
@@ -59,7 +72,9 @@ export async function smoke(database) {
       }
     }));
     console.log("Public smoke passed, 120 anonymous reads, p95 ms", Math.ceil(times.sort((a,b) => a-b)[113]));
+    await journeys(base, origin, inbox);
   } finally {
+    inbox.close();
     clearTimeout(timer);
     child.kill();
     await exited;
