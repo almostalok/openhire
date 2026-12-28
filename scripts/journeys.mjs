@@ -149,5 +149,8 @@ export async function journeys(base, origin, inbox) {
   await step("Persist a work sample draft", async () => {
     assert.equal((await user("draft", { text: message })).workspace.draft, message);
   });
+  await step("Update candidate project evidence", async () => {
+    await user("profile", { profile: { ...profile, project: message } });
+  });
   console.log("Staging journey checks passed:", passed);
 }
