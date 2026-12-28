@@ -161,5 +161,9 @@ export async function journeys(base, origin, inbox) {
   await step("Exclude practice from credentials", async () => {
     assert.equal((await user("state")).credentials.length, 0);
   });
+  await step("Submit a Skills Passport assessment", async () => {
+    credential = (await user("verifyWork", work)).credentials[0];
+    assert.equal(credential.status, "Pending");
+  });
   console.log("Staging journey checks passed:", passed);
 }
