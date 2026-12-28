@@ -201,5 +201,8 @@ export async function journeys(base, origin, inbox) {
   await step("Carry passport score into job ranking", async () => {
     assert.equal((await user.entry()).score, 82);
   });
+  await step("Show initial submitted status", async () => {
+    assert.equal((await user.entry()).status, "Submitted");
+  });
   console.log("Staging journey checks passed:", passed);
 }
