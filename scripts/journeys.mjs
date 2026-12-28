@@ -128,5 +128,8 @@ export async function journeys(base, origin, inbox) {
   await step("Prevent reuse of a confirmation code", async () => {
     await user.reject("confirmMail", { code: inbox.code(user.email) });
   });
+  await step("Keep alerts off after confirmation", async () => {
+    assert.ok(!(await user("state")).workspace.emailAlerts);
+  });
   console.log("Staging journey checks passed:", passed);
 }
