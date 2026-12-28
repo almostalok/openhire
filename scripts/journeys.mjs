@@ -341,5 +341,8 @@ export async function journeys(base, origin, inbox) {
   await step("Issue an explained offer", async () => {
     await team("evaluate", { id, stage: interview, message, outcome: "Offer" });
   });
+  await step("Show final offer to candidate", async () => {
+    assert.equal((await user.entry()).stages.at(-1).outcome, "Offer");
+  });
   console.log("Staging journey checks passed:", passed);
 }
