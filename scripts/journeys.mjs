@@ -307,5 +307,8 @@ export async function journeys(base, origin, inbox) {
   await step("Respond to assignment appeal", async () => {
     await team("stageAnswer", { id, stage: round, message });
   });
+  await step("Show stage appeal resolution", async () => {
+    assert.ok((await user.entry()).stages.at(-1).answered);
+  });
   console.log("Staging journey checks passed:", passed);
 }
