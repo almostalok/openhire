@@ -213,5 +213,8 @@ export async function journeys(base, origin, inbox) {
   await step("Hide original document before shortlist", async () => {
     assert.equal((await team.entry()).hasDocument, false);
   });
+  await step("Keep credential identifiers private", async () => {
+    assert.equal((await team.entry()).credential, undefined);
+  });
   console.log("Staging journey checks passed:", passed);
 }
