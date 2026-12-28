@@ -276,5 +276,8 @@ export async function journeys(base, origin, inbox) {
   await step("Open decision review request", async () => {
     await user("review", { id, message });
   });
+  await step("Confirm review deadline exists", async () => {
+    assert.ok((await team.entry()).reviewDue);
+  });
   console.log("Staging journey checks passed:", passed);
 }
