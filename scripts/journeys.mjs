@@ -119,5 +119,8 @@ export async function journeys(base, origin, inbox) {
   await step("Deliver the candidate verification code", async () => {
     await user("confirmMail");
   });
+  await step("Enforce verification resend cooldown", async () => {
+    await user.reject("confirmMail");
+  });
   console.log("Staging journey checks passed:", passed);
 }
