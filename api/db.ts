@@ -7,8 +7,32 @@ export let query: Query;
 export let transact: <T>(fn: (q: Query) => Promise<T>) => Promise<T>;
 export let closeDb: () => Promise<void>;
 export async function connect() {
+  if (
+    process.env.OH_PUBLIC_DEPLOYMENT === "1" &&
+    (!process.env.DATABASE_URL ||
+      !URL.canParse(process.env.DATABASE_URL) ||
+      !["postgres:", "postgresql:"].includes(new URL(process.env.DATABASE_URL).protocol) ||
+      process.env.OH_DEMO !== "0" ||
+      process.env.OH_REQUIRE_VERIFICATION !== "1" ||
+      !process.env.OH_SMTP_URL ||
+      !URL.canParse(process.env.OH_SMTP_URL) ||
+      !["smtp:", "smtps:"].includes(new URL(process.env.OH_SMTP_URL).protocol) ||
+      !process.env.OH_MAIL_FROM ||
+      !process.env.OH_PUBLIC_URL?.startsWith("https://") ||
+      !URL.canParse(process.env.OH_PUBLIC_URL) ||
+      new URL(process.env.OH_PUBLIC_URL).origin !== process.env.OH_PUBLIC_URL)
+  )
+    throw Error(
+      "Public mode needs dedicated PostgreSQL, SMTP, HTTPS origin, disabled demos and required employer verification.",
+    );
   if (process.env.DATABASE_URL) {
-    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    const pool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      connectionTimeoutMillis: 5000,
+      statement_timeout: 15000,
+      idle_in_transaction_session_timeout: 30000,
+    });
+    pool.on("error", () => console.error("Idle database connection lost"));
     query = async (sql, args) => (await pool.query(sql, args)).rows;
     transact = async (fn) => {
       const c = await pool.connect();
@@ -38,6 +62,7 @@ export async function connect() {
     closeDb = () => db.close();
   }
   for (const sql of [
+    "CREATE TABLE IF NOT EXISTS recovery_codes(member text primary key,digest text,sent timestamptz default now(),attempts integer default 0)",
     "CREATE TABLE IF NOT EXISTS members(id text primary key,email text unique,secret text,role text,company text,trial text,profile jsonb, demo boolean default false)",
     "CREATE TABLE IF NOT EXISTS sessions(id text primary key, member text references members(id), expires timestamptz)",
     "CREATE TABLE IF NOT EXISTS auth_limits(bucket text primary key, hits int not null, expires timestamptz not null)",
