@@ -258,5 +258,8 @@ export async function journeys(base, origin, inbox) {
   await step("Revoke candidate document access", async () => {
     await user("clearDocument");
   });
+  await step("Hide revoked file from employer", async () => {
+    assert.equal((await team.entry()).hasDocument, false);
+  });
   console.log("Staging journey checks passed:", passed);
 }
