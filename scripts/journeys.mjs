@@ -91,5 +91,9 @@ export async function journeys(base, origin, inbox) {
   await step("Reject an incomplete listing", async () => {
     await team.reject("publish", { title: job.title });
   });
+  await step("Publish a role with compensation", async () => {
+    vacancy = (await team("publish", job)).jobs[0].id;
+    assert.ok(vacancy);
+  });
   console.log("Staging journey checks passed:", passed);
 }
