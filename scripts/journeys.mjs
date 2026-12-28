@@ -107,5 +107,8 @@ export async function journeys(base, origin, inbox) {
   await step("Create candidate with approved profile", async () => {
     assert.equal((await user("register", candidate)).me.role, "candidate");
   });
+  await step("Block application before email confirmation", async () => {
+    await user.reject("apply", { id: vacancy });
+  });
   console.log("Staging journey checks passed:", passed);
 }
