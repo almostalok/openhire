@@ -146,5 +146,8 @@ export async function journeys(base, origin, inbox) {
   await step("Remove a saved vacancy", async () => {
     assert.equal((await user("save", { id: vacancy })).saved.length, 0);
   });
+  await step("Persist a work sample draft", async () => {
+    assert.equal((await user("draft", { text: message })).workspace.draft, message);
+  });
   console.log("Staging journey checks passed:", passed);
 }
