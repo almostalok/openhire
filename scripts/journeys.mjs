@@ -198,5 +198,8 @@ export async function journeys(base, origin, inbox) {
   await step("Deduplicate application retries", async () => {
     assert.equal((await user("apply", application)).entries.length, 1);
   });
+  await step("Carry passport score into job ranking", async () => {
+    assert.equal((await user.entry()).score, 82);
+  });
   console.log("Staging journey checks passed:", passed);
 }
