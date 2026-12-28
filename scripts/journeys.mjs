@@ -347,5 +347,8 @@ export async function journeys(base, origin, inbox) {
   await step("Read candidate notifications", async () => {
     assert.equal((await user("read")).notices.length, 0);
   });
+  await step("End the candidate session", async () => {
+    assert.equal((await user("logout")).me, null);
+  });
   console.log("Staging journey checks passed:", passed);
 }
