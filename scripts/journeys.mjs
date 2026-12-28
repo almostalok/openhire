@@ -101,5 +101,8 @@ export async function journeys(base, origin, inbox) {
   await step("Reject duplicate employer signup", async () => {
     await team.reject("register", company);
   });
+  await step("Reject a wrong employer password", async () => {
+    await team.reject("login", { email: team.email, password: "incorrect password" });
+  });
   console.log("Staging journey checks passed:", passed);
 }
