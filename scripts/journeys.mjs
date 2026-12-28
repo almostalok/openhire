@@ -184,5 +184,8 @@ export async function journeys(base, origin, inbox) {
   await step("Compare rank against seeded career cohort", async () => {
     assert.equal((await user("state")).credentials[0].rank, 2);
   });
+  await step("Show career dimension cohort size", async () => {
+    assert.equal((await user("state")).credentials[0].dimensions[0].count, 10);
+  });
   console.log("Staging journey checks passed:", passed);
 }
