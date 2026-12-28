@@ -231,5 +231,8 @@ export async function journeys(base, origin, inbox) {
   await step("Prevent duplicate progress updates", async () => {
     await team.reject("update", { id, message });
   });
+  await step("Request correction of assessment evidence", async () => {
+    await user("dispute", { id: credential.id, note: message });
+  });
   console.log("Staging journey checks passed:", passed);
 }
