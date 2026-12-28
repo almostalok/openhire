@@ -98,5 +98,8 @@ export async function journeys(base, origin, inbox) {
   await step("Expose active jobs to visitors", async () => {
     assert.ok((await user("state")).jobs.some(j => j.id === vacancy));
   });
+  await step("Reject duplicate employer signup", async () => {
+    await team.reject("register", company);
+  });
   console.log("Staging journey checks passed:", passed);
 }
