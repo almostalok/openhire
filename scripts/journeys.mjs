@@ -320,5 +320,9 @@ export async function journeys(base, origin, inbox) {
   await step("Record the rescheduling reason", async () => {
     assert.equal((await team.entry()).stages.at(-1).submission, message);
   });
+  await step("Replace the interview appointment", async () => {
+    time = Date.now()+2500;
+    await team("invite", { id, stage: interview, kind: "Interview", message, time: new Date(time).toISOString() });
+  });
   console.log("Staging journey checks passed:", passed);
 }
