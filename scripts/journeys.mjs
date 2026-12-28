@@ -181,5 +181,8 @@ export async function journeys(base, origin, inbox) {
   await step("Enable selective market sharing", async () => {
     await user("market", { id: credential.id, share: true });
   });
+  await step("Compare rank against seeded career cohort", async () => {
+    assert.equal((await user("state")).credentials[0].rank, 2);
+  });
   console.log("Staging journey checks passed:", passed);
 }
