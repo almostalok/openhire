@@ -314,5 +314,8 @@ export async function journeys(base, origin, inbox) {
     await team("invite", { id, stage: round, kind: "Interview", time: new Date(Date.now()+86400000).toISOString(), message });
     interview = (await user.entry()).stages.at(-1).id;
   });
+  await step("Request a new interview time", async () => {
+    await user("reschedule", { id, stage: interview, message });
+  });
   console.log("Staging journey checks passed:", passed);
 }
