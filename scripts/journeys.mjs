@@ -175,5 +175,8 @@ export async function journeys(base, origin, inbox) {
   await step("Grade work as platform moderator", async () => {
     await ops("moderate", review);
   });
+  await step("Combine automated and human scores", async () => {
+    assert.equal((await user("state")).credentials[0].score, 82);
+  });
   console.log("Staging journey checks passed:", passed);
 }
