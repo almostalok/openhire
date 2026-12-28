@@ -131,5 +131,8 @@ export async function journeys(base, origin, inbox) {
   await step("Keep alerts off after confirmation", async () => {
     assert.ok(!(await user("state")).workspace.emailAlerts);
   });
+  await step("Enable candidate email reminders", async () => {
+    assert.ok((await user("alerts", { enabled: true })).workspace.emailAlerts);
+  });
   console.log("Staging journey checks passed:", passed);
 }
