@@ -237,5 +237,8 @@ export async function journeys(base, origin, inbox) {
   await step("Regrade disputed work", async () => {
     await ops("moderate", { ...review, rubric: [20,14,16] });
   });
+  await step("Recalculate the active application", async () => {
+    assert.equal((await user.entry()).score, 90);
+  });
   console.log("Staging journey checks passed:", passed);
 }
