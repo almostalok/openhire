@@ -72,6 +72,7 @@ export default function Page() {
       );
       const result = await r.json();
       if (!r.ok) throw Error(result.message || "Please try again.");
+      if (action === "requestRecovery" || action === "recover") return true;
       set(result);
       if (
         ["login", "register", "demo", "logout"].includes(action) ||
