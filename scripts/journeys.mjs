@@ -63,5 +63,8 @@ export async function journeys(base, origin, inbox) {
   await step("Block unconfirmed publishing", async () => {
     await team.reject("publish", job);
   });
+  await step("Send the employer email code", async () => {
+    await team("confirmMail");
+  });
   console.log("Staging journey checks passed:", passed);
 }
