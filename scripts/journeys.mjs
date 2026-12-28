@@ -310,5 +310,9 @@ export async function journeys(base, origin, inbox) {
   await step("Show stage appeal resolution", async () => {
     assert.ok((await user.entry()).stages.at(-1).answered);
   });
+  await step("Schedule an interview", async () => {
+    await team("invite", { id, stage: round, kind: "Interview", time: new Date(Date.now()+86400000).toISOString(), message });
+    interview = (await user.entry()).stages.at(-1).id;
+  });
   console.log("Staging journey checks passed:", passed);
 }
