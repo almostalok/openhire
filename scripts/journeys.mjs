@@ -190,5 +190,10 @@ export async function journeys(base, origin, inbox) {
   await step("Upload a synthetic PDF fixture", async () => {
     await user("document", { content: Buffer.from("%PDF-1.4\n%%EOF").toString("base64") });
   });
+  await step("Apply with a credential and PDF", async () => {
+    application = { id: vacancy, credential: credential.id, document: true };
+    id = (await user("apply", application)).entries[0].id;
+    assert.ok(id);
+  });
   console.log("Staging journey checks passed:", passed);
 }
