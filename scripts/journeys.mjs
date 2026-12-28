@@ -125,5 +125,8 @@ export async function journeys(base, origin, inbox) {
   await step("Verify the candidate mailbox", async () => {
     assert.ok((await user("confirmMail", { code: inbox.code(user.email) })).workspace.emailVerified);
   });
+  await step("Prevent reuse of a confirmation code", async () => {
+    await user.reject("confirmMail", { code: inbox.code(user.email) });
+  });
   console.log("Staging journey checks passed:", passed);
 }
