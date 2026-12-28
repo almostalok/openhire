@@ -285,5 +285,9 @@ export async function journeys(base, origin, inbox) {
   await step("Show review resolution timestamp", async () => {
     assert.ok((await user.entry()).answered);
   });
+  await step("Invite candidate to assignment", async () => {
+    await team("invite", { id, kind: "Assignment", message });
+    round = (await user.entry()).stages.at(-1).id;
+  });
   console.log("Staging journey checks passed:", passed);
 }
