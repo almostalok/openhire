@@ -57,5 +57,8 @@ export async function journeys(base, origin, inbox) {
   await step("Register the employer workspace", async () => {
     employer = (await team("register", company)).me.id;
   });
+  await step("Verify employer session role", async () => {
+    assert.equal((await team("state")).me.role, "employer");
+  });
   console.log("Staging journey checks passed:", passed);
 }
