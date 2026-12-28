@@ -143,5 +143,8 @@ export async function journeys(base, origin, inbox) {
   await step("Keep repeat saves idempotent", async () => {
     assert.equal((await user("save", { id: vacancy, saved: true })).saved.length, 1);
   });
+  await step("Remove a saved vacancy", async () => {
+    assert.equal((await user("save", { id: vacancy })).saved.length, 0);
+  });
   console.log("Staging journey checks passed:", passed);
 }
