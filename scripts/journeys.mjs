@@ -279,5 +279,8 @@ export async function journeys(base, origin, inbox) {
   await step("Confirm review deadline exists", async () => {
     assert.ok((await team.entry()).reviewDue);
   });
+  await step("Resolve candidate feedback request", async () => {
+    await team("answer", { id, message });
+  });
   console.log("Staging journey checks passed:", passed);
 }
