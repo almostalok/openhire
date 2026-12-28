@@ -267,5 +267,8 @@ export async function journeys(base, origin, inbox) {
   await step("Deliver candidate message to employer", async () => {
     assert.equal((await team.entry()).messages[0].role, "candidate");
   });
+  await step("Reply as employer", async () => {
+    await team("message", { id, message });
+  });
   console.log("Staging journey checks passed:", passed);
 }
