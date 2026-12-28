@@ -207,5 +207,8 @@ export async function journeys(base, origin, inbox) {
   await step("Hide candidate name before shortlist", async () => {
     assert.equal((await team.entry()).profile.name, "");
   });
+  await step("Hide email during screening", async () => {
+    assert.equal((await team.entry()).email, undefined);
+  });
   console.log("Staging journey checks passed:", passed);
 }
