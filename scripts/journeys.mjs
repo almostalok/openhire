@@ -255,5 +255,8 @@ export async function journeys(base, origin, inbox) {
   await step("Expose consented PDF after shortlist", async () => {
     assert.ok((await team.entry()).hasDocument);
   });
+  await step("Revoke candidate document access", async () => {
+    await user("clearDocument");
+  });
   console.log("Staging journey checks passed:", passed);
 }
