@@ -1,0 +1,42 @@
+name: Release checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ephemeral_test_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install -g pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm release
+      - run: pnpm test:pg
+        env:
+          OH_TEST_PG_ADMIN: postgres://postgres:ephemeral_test_only@127.0.0.1:5432/postgres
+          OH_RESTORE_DRILL: "1"
+      - run: docker build -t openhire:check .
+      - name: Check container readiness
+        run: |
+          docker run -d --name openhire-check --network host \
+            -e DATABASE_URL=postgres://postgres:ephemeral_test_only@127.0.0.1:5432/postgres \
+            -e OH_SMTP_URL=smtp://example.invalid -e OH_MAIL_FROM=test@example.invalid \
+            -e OH_PUBLIC_URL=https://staging.example.org openhire:check
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 2 http://127.0.0.1:3210/health/ready
+          curl -fsS http://127.0.0.1:3210/ -o /dev/null
+          docker stop openhire-check
