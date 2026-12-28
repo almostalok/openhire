@@ -273,5 +273,8 @@ export async function journeys(base, origin, inbox) {
   await step("Show employer reply in candidate inbox", async () => {
     assert.equal((await user.entry()).messages.at(-1).role, "employer");
   });
+  await step("Open decision review request", async () => {
+    await user("review", { id, message });
+  });
   console.log("Staging journey checks passed:", passed);
 }
