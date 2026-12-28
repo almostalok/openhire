@@ -204,5 +204,8 @@ export async function journeys(base, origin, inbox) {
   await step("Show initial submitted status", async () => {
     assert.equal((await user.entry()).status, "Submitted");
   });
+  await step("Hide candidate name before shortlist", async () => {
+    assert.equal((await team.entry()).profile.name, "");
+  });
   console.log("Staging journey checks passed:", passed);
 }
