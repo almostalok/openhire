@@ -11,16 +11,6 @@ import { startJobs } from "./services";
 class App {}
 async function start() {
   const live = process.env.OH_PUBLIC_DEPLOYMENT === "1";
-  if (
-    live &&
-    (!process.env.DATABASE_URL ||
-      process.env.OH_DEMO !== "0" ||
-      process.env.OH_REQUIRE_VERIFICATION !== "1" ||
-      !process.env.OH_PUBLIC_URL?.startsWith("https://"))
-  )
-    throw Error(
-      "Public mode needs dedicated PostgreSQL, HTTPS, disabled demos and required employer verification.",
-    );
   await connect();
   const app = await NestFactory.create<NestExpressApplication>(App, {
     logger: ["error", "warn"],
@@ -29,6 +19,22 @@ async function start() {
   const http = app.getHttpAdapter().getInstance();
   http.disable("x-powered-by");
   if (live) http.set("trust proxy", "loopback");
+  http.use((req: any, res: any, next: () => void) => {
+    if (live) {
+      res.setHeader("Strict-Transport-Security", "max-age=31536000");
+      res.setHeader(
+        "Permissions-Policy",
+        "camera=(), microphone=(), geolocation=()",
+      );
+      if (
+        req.method === "POST" &&
+        req.path !== "/api/billingEvent" &&
+        req.headers.origin !== process.env.OH_PUBLIC_URL
+      )
+        return res.status(403).json({ message: "Invalid request origin." });
+    }
+    next();
+  });
   http.get("/health/ready", async (_req: any, res: any) => {
     res.setHeader("Cache-Control", "no-store");
     try {
@@ -41,7 +47,9 @@ async function start() {
   http.use(async (req: any, res: any, next: any) => {
     if (
       req.method !== "POST" ||
-      !/^\/api\/(login|register|confirmMail)\/?$/i.test(req.path)
+      !/^\/api\/(login|register|confirmMail|requestRecovery|recover|coach|assistant|document)\/?$/i.test(
+        req.path,
+      )
     )
       return next();
     const key = createHash("sha256")
@@ -81,7 +89,7 @@ async function start() {
   app.useStaticAssets(join(process.cwd(), "out"), { index: "index.html" });
   const port = Number(process.env.PORT || 3210);
   await app.listen(port, "127.0.0.1");
-  console.log("Open Hire ready at http://127.0.0.1:" + port);
+  console.log("Open Hire ready at " + (await app.getUrl()));
   const timer = process.env.OH_WORKER === "external" ? undefined : startJobs();
   async function stop() {
     clearInterval(timer);
