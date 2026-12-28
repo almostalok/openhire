@@ -110,5 +110,8 @@ export async function journeys(base, origin, inbox) {
   await step("Block application before email confirmation", async () => {
     await user.reject("apply", { id: vacancy });
   });
+  await step("Block unverified document upload", async () => {
+    await user.reject("document", { content: "bad" });
+  });
   console.log("Staging journey checks passed:", passed);
 }
