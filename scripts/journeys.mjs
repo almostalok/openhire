@@ -222,5 +222,8 @@ export async function journeys(base, origin, inbox) {
   await step("Reject premature candidate chat", async () => {
     await user.reject("message", { id, message });
   });
+  await step("Send employer progress update", async () => {
+    await team("update", { id, message });
+  });
   console.log("Staging journey checks passed:", passed);
 }
