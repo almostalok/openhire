@@ -282,5 +282,8 @@ export async function journeys(base, origin, inbox) {
   await step("Resolve candidate feedback request", async () => {
     await team("answer", { id, message });
   });
+  await step("Show review resolution timestamp", async () => {
+    assert.ok((await user.entry()).answered);
+  });
   console.log("Staging journey checks passed:", passed);
 }
