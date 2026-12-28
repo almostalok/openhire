@@ -122,5 +122,8 @@ export async function journeys(base, origin, inbox) {
   await step("Enforce verification resend cooldown", async () => {
     await user.reject("confirmMail");
   });
+  await step("Verify the candidate mailbox", async () => {
+    assert.ok((await user("confirmMail", { code: inbox.code(user.email) })).workspace.emailVerified);
+  });
   console.log("Staging journey checks passed:", passed);
 }
