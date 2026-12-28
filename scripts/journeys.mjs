@@ -155,5 +155,8 @@ export async function journeys(base, origin, inbox) {
   await step("Clear drafts on profile approval", async () => {
     assert.ok(!(await user("state")).workspace.draft);
   });
+  await step("Record a private practice session", async () => {
+    assert.equal((await user("practice", { path: 1 })).practice.length, 1);
+  });
   console.log("Staging journey checks passed:", passed);
 }
