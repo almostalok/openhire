@@ -72,5 +72,8 @@ export async function journeys(base, origin, inbox) {
   await step("Confirm mailbox ownership for employer", async () => {
     assert.ok((await team("confirmMail", { code: inbox.code(team.email) })).workspace.emailVerified);
   });
+  await step("Prevent publication before company approval", async () => {
+    await team.reject("publish", job);
+  });
   console.log("Staging journey checks passed:", passed);
 }
