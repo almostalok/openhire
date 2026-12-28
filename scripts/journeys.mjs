@@ -243,5 +243,8 @@ export async function journeys(base, origin, inbox) {
   await step("Preserve the prior score for audit", async () => {
     assert.equal((await user.entry()).changes.at(-1).before[0], 82);
   });
+  await step("Require meaningful shortlist feedback", async () => {
+    await team.reject("decision", { id, status: "Shortlisted", ratings: [70,null], message: "ok" });
+  });
   console.log("Staging journey checks passed:", passed);
 }
