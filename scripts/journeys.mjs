@@ -338,5 +338,8 @@ export async function journeys(base, origin, inbox) {
     await delay(Math.max(0,time-Date.now()+100));
     await team("complete", { id, stage: interview });
   });
+  await step("Issue an explained offer", async () => {
+    await team("evaluate", { id, stage: interview, message, outcome: "Offer" });
+  });
   console.log("Staging journey checks passed:", passed);
 }
