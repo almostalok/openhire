@@ -53,6 +53,8 @@ export function Join({ screen }: { screen: string }) {
   );
   const [prefs, prefer] = useState<Preferences>(() => preferencesFor(form));
   const [error, warn] = useState("");
+  const [reset, setReset] = useState(0),
+    [code, setCode] = useState("");
   const skills = form.skills
     .split(",")
     .map((v) => v.trim())
@@ -151,6 +153,22 @@ export function Join({ screen }: { screen: string }) {
           onSubmit={(e) => {
             e.preventDefault();
             if (login) {
+              if (reset === 1) {
+                void run("requestRecovery", { email }).then((ok) => {
+                  if (ok) setReset(2);
+                });
+                return;
+              }
+              if (reset === 2) {
+                void run("recover", { email, password, code }).then((ok) => {
+                  if (ok) {
+                    setPassword("");
+                    setCode("");
+                    setReset(3);
+                  }
+                });
+                return;
+              }
               void run("login", { email, password });
               return;
             }
@@ -254,8 +272,19 @@ export function Join({ screen }: { screen: string }) {
               </button>
             </div>
           )}
-          <h1>{title}</h1>
-          {login && <p>Sign in to your candidate or employer account.</p>}
+          <h1>{reset === 1 || reset === 2 ? "Reset password" : title}</h1>
+          {reset === 3 && (
+            <p role="status">Password changed. Sign in again on each device.</p>
+          )}
+          {reset === 2 && (
+            <p role="status">
+              If an account exists, a code was requested. Check your inbox and
+              enter it within 10 minutes.
+            </p>
+          )}
+          {login && !reset && (
+            <p>Sign in to your candidate or employer account.</p>
+          )}
           {!team && !login && step === 0 && (
             <>
               {" "}
@@ -499,16 +528,28 @@ export function Join({ screen }: { screen: string }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
-              <Input
-                title="Password"
-                type="password"
-                minLength={10}
-                maxLength={160}
-                placeholder="At least 10 characters"
-                autoComplete={login ? "current-password" : "new-password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+              {reset === 2 && (
+                <Input
+                  title="Reset code"
+                  autoComplete="one-time-code"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                />
+              )}
+              {reset !== 1 && (
+                <Input
+                  title={reset === 2 ? "New password" : "Password"}
+                  type="password"
+                  minLength={10}
+                  maxLength={160}
+                  placeholder="At least 10 characters"
+                  autoComplete={
+                    login && reset !== 2 ? "current-password" : "new-password"
+                  }
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              )}
             </>
           )}
           {error && (
@@ -518,7 +559,11 @@ export function Join({ screen }: { screen: string }) {
           )}
           <button type="submit" className="black big" disabled={busy}>
             {login
-              ? "Log in"
+              ? reset === 1
+                ? "Send reset code"
+                : reset === 2
+                  ? "Change password"
+                  : "Log in"
               : step < last
                 ? "Continue"
                 : team
@@ -528,6 +573,22 @@ export function Join({ screen }: { screen: string }) {
                     : "Approve & join"}
             <ArrowRight />
           </button>
+          {login && (
+            <button
+              className="link"
+              disabled={busy}
+              type="button"
+              onClick={() => {
+                setPassword("");
+                setCode("");
+                setReset(reset === 1 || reset === 2 ? 0 : 1);
+              }}
+            >
+              {reset === 1 || reset === 2
+                ? "Back to sign in"
+                : "Forgot password?"}
+            </button>
+          )}
           {!edit && (!step || step === last) && (
             <button
               type="button"
