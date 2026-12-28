@@ -4,6 +4,7 @@ permissions:
   contents: read
 jobs:
   verify:
+    environment: ${{ github.ref == 'refs/heads/main' && 'staging' || 'verification' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
