@@ -69,5 +69,8 @@ export async function journeys(base, origin, inbox) {
   await step("Reject an invalid employer code", async () => {
     await team.reject("confirmMail", { code: "incorrect" });
   });
+  await step("Confirm mailbox ownership for employer", async () => {
+    assert.ok((await team("confirmMail", { code: inbox.code(team.email) })).workspace.emailVerified);
+  });
   console.log("Staging journey checks passed:", passed);
 }
