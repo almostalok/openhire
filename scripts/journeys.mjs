@@ -292,5 +292,8 @@ export async function journeys(base, origin, inbox) {
   await step("Reject employer submission on behalf of candidate", async () => {
     await team.reject("complete", { id, stage: round, message });
   });
+  await step("Submit candidate assignment", async () => {
+    await user("complete", { id, stage: round, message });
+  });
   console.log("Staging journey checks passed:", passed);
 }
