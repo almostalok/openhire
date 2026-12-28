@@ -327,5 +327,9 @@ export async function journeys(base, origin, inbox) {
   await step("Reject stale interview acceptance", async () => {
     await user.reject("accept", { id, stage: interview });
   });
+  await step("Accept rescheduled interview", async () => {
+    interview = (await user.entry()).stages.at(-1).id;
+    await user("accept", { id, stage: interview });
+  });
   console.log("Staging journey checks passed:", passed);
 }
