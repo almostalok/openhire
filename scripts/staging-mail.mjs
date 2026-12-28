@@ -4,12 +4,14 @@ import { once } from "node:events";
 // Loopback only. Capture codes in memory without relaying or recording mail.
 export async function mailbox() {
   const inbox = new Map();
-  const server = createServer(socket => {
-    let buffer = "", address = "", data = false;
+  const server = createServer((socket) => {
+    let buffer = "",
+      address = "",
+      data = false;
     socket.setTimeout(5000, () => socket.destroy());
     socket.on("error", () => socket.destroy());
     socket.write("220 localhost ready\r\n");
-    socket.on("data", chunk => {
+    socket.on("data", (chunk) => {
       buffer += chunk;
       while (buffer.includes("\r\n")) {
         const end = buffer.indexOf("\r\n");
@@ -32,7 +34,7 @@ export async function mailbox() {
   await once(server, "listening");
   return {
     url: "smtp://127.0.0.1:" + server.address().port,
-    code: address => inbox.get(address),
+    code: (address) => inbox.get(address),
     close: () => server.close(),
   };
 }

@@ -5,7 +5,8 @@ import { execFileSync } from "node:child_process";
 const url = new URL(process.env.OH_TEST_PG_ADMIN);
 if (
   !["localhost", "127.0.0.1"].includes(url.hostname) ||
-  url.search || url.pathname !== "/postgres"
+  url.search ||
+  url.pathname !== "/postgres"
 )
   throw Error("Use a local test cluster only.");
 const name = "oh_test_" + randomBytes(10).toString("hex");
@@ -24,14 +25,35 @@ try {
       const restored = name + "_restore";
       await client.query("create database " + restored);
       try {
-        const env = { ...process.env, PGHOST: url.hostname, PGPORT: url.port,
-          PGUSER: decodeURIComponent(url.username), PGPASSWORD: decodeURIComponent(url.password) };
+        const env = {
+          ...process.env,
+          PGHOST: url.hostname,
+          PGPORT: url.port,
+          PGUSER: decodeURIComponent(url.username),
+          PGPASSWORD: decodeURIComponent(url.password),
+        };
         const archive = execFileSync("pg_dump", ["-Fc", name], { env });
-        execFileSync("pg_restore", ["--exit-on-error", "-d", restored], { env, input: archive });
-        const counts = db => execFileSync("psql", ["-XAt", "-d", db, "-c",
-          "select (select count(*) from applications),(select count(*) from documents),(select count(*) from events),(select count(*) from members),(select count(*) from applications where data->>'answered' is not null)"], { env, encoding: "utf8" });
+        execFileSync("pg_restore", ["--exit-on-error", "-d", restored], {
+          env,
+          input: archive,
+        });
+        const counts = (db) =>
+          execFileSync(
+            "psql",
+            [
+              "-XAt",
+              "-d",
+              db,
+              "-c",
+              "select (select count(*) from applications),(select count(*) from documents),(select count(*) from events),(select count(*) from members),(select count(*) from applications where data->>'answered' is not null)",
+            ],
+            { env, encoding: "utf8" },
+          );
         const result = counts(restored).trim();
-        if (counts(name).trim() !== result || !(Number(result.split("|")[4]) > 0))
+        if (
+          counts(name).trim() !== result ||
+          !(Number(result.split("|")[4]) > 0)
+        )
           throw Error("Restore mismatch or missing appeal");
         console.log("Restore counts matched", result);
       } finally {
