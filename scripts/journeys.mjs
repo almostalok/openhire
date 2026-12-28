@@ -240,5 +240,8 @@ export async function journeys(base, origin, inbox) {
   await step("Recalculate the active application", async () => {
     assert.equal((await user.entry()).score, 90);
   });
+  await step("Preserve the prior score for audit", async () => {
+    assert.equal((await user.entry()).changes.at(-1).before[0], 82);
+  });
   console.log("Staging journey checks passed:", passed);
 }
