@@ -234,5 +234,8 @@ export async function journeys(base, origin, inbox) {
   await step("Request correction of assessment evidence", async () => {
     await user("dispute", { id: credential.id, note: message });
   });
+  await step("Regrade disputed work", async () => {
+    await ops("moderate", { ...review, rubric: [20,14,16] });
+  });
   console.log("Staging journey checks passed:", passed);
 }
