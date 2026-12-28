@@ -54,5 +54,8 @@ export async function journeys(base, origin, inbox) {
   await step("Authenticate the staging reviewer", async () => {
     await ops("login", { email: ops.email, password });
   });
+  await step("Register the employer workspace", async () => {
+    employer = (await team("register", company)).me.id;
+  });
   console.log("Staging journey checks passed:", passed);
 }
