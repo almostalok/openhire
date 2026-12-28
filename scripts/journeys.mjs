@@ -60,5 +60,8 @@ export async function journeys(base, origin, inbox) {
   await step("Verify employer session role", async () => {
     assert.equal((await team("state")).me.role, "employer");
   });
+  await step("Block unconfirmed publishing", async () => {
+    await team.reject("publish", job);
+  });
   console.log("Staging journey checks passed:", passed);
 }
