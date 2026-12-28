@@ -1,0 +1,6 @@
+{$OH_DOMAIN} {
+  encode zstd gzip
+  reverse_proxy 127.0.0.1:3210 {
+    header_up X-Forwarded-For {remote_host}
+  }
+}
