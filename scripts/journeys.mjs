@@ -301,5 +301,8 @@ export async function journeys(base, origin, inbox) {
   await step("Advance after assignment review", async () => {
     await team("evaluate", { id, stage: round, message, outcome: "Advance" });
   });
+  await step("Request assignment review", async () => {
+    await user("stageReview", { id, stage: round, message });
+  });
   console.log("Staging journey checks passed:", passed);
 }
