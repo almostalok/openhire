@@ -66,5 +66,8 @@ export async function journeys(base, origin, inbox) {
   await step("Send the employer email code", async () => {
     await team("confirmMail");
   });
+  await step("Reject an invalid employer code", async () => {
+    await team.reject("confirmMail", { code: "incorrect" });
+  });
   console.log("Staging journey checks passed:", passed);
 }
