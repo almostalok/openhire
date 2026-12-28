@@ -324,5 +324,8 @@ export async function journeys(base, origin, inbox) {
     time = Date.now()+2500;
     await team("invite", { id, stage: interview, kind: "Interview", message, time: new Date(time).toISOString() });
   });
+  await step("Reject stale interview acceptance", async () => {
+    await user.reject("accept", { id, stage: interview });
+  });
   console.log("Staging journey checks passed:", passed);
 }
