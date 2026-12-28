@@ -246,5 +246,8 @@ export async function journeys(base, origin, inbox) {
   await step("Require meaningful shortlist feedback", async () => {
     await team.reject("decision", { id, status: "Shortlisted", ratings: [70,null], message: "ok" });
   });
+  await step("Shortlist with structured ratings", async () => {
+    await team("decision", { id, status: "Shortlisted", message, ratings: [70,null] });
+  });
   console.log("Staging journey checks passed:", passed);
 }
