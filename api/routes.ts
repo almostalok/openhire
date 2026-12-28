@@ -32,6 +32,8 @@ import {
 import {
   billingReady,
   confirmMail,
+  requestRecovery,
+  recover,
   billingEvent,
   checkout,
   documentAction,
@@ -337,6 +339,20 @@ export class Hiring {
       );
     };
     if (action === "logout") return login(null);
+    if (action === "requestRecovery") {
+      await requestRecovery(read(credentials.shape.email, body.email));
+      return { ok: true };
+    }
+    if (action === "recover") {
+      const { email, password } = read(credentials, body);
+      await recover(
+        email,
+        read(z.string().trim().length(32), body.code),
+        async (id) =>
+          ((await derive(password, id, 64)) as Buffer).toString("hex"),
+      );
+      return { ok: true };
+    }
     if (action === "demo" && process.env.OH_DEMO !== "0")
       return login(body.role === "employer" ? "demo" : "visitor0");
     if (action === "register") {
@@ -381,6 +397,12 @@ export class Hiring {
     }
     const me = await user(req);
     if (!me) throw new UnauthorizedException("Log in to continue.");
+    if (
+      process.env.OH_PUBLIC_DEPLOYMENT === "1" &&
+      ["apply", "publish", "document", "checkout"].includes(action) &&
+      !(await workspace(query, me.id)).emailVerified
+    )
+      throw new ForbiddenException("Confirm your email in your profile first.");
     if (action === "coach") return coach(me, body);
     if (action === "confirmMail") {
       await confirmMail(me, body.code);
