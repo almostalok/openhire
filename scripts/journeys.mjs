@@ -51,5 +51,8 @@ export async function journeys(base, origin, inbox) {
   await step("Reject anonymous job posting", async () => {
     await team.reject("publish", job);
   });
+  await step("Authenticate the staging reviewer", async () => {
+    await ops("login", { email: ops.email, password });
+  });
   console.log("Staging journey checks passed:", passed);
 }
