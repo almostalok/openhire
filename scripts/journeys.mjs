@@ -75,5 +75,8 @@ export async function journeys(base, origin, inbox) {
   await step("Prevent publication before company approval", async () => {
     await team.reject("publish", job);
   });
+  await step("Submit organization evidence", async () => {
+    await team("verification", { proof: "https://example.org/studio" });
+  });
   console.log("Staging journey checks passed:", passed);
 }
