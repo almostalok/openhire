@@ -158,5 +158,8 @@ export async function journeys(base, origin, inbox) {
   await step("Record a private practice session", async () => {
     assert.equal((await user("practice", { path: 1 })).practice.length, 1);
   });
+  await step("Exclude practice from credentials", async () => {
+    assert.equal((await user("state")).credentials.length, 0);
+  });
   console.log("Staging journey checks passed:", passed);
 }
