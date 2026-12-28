@@ -116,5 +116,8 @@ export async function journeys(base, origin, inbox) {
   await step("Require confirmation for alert opt in", async () => {
     await user.reject("alerts", { enabled: true });
   });
+  await step("Deliver the candidate verification code", async () => {
+    await user("confirmMail");
+  });
   console.log("Staging journey checks passed:", passed);
 }
