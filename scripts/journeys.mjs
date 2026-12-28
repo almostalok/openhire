@@ -195,5 +195,8 @@ export async function journeys(base, origin, inbox) {
     id = (await user("apply", application)).entries[0].id;
     assert.ok(id);
   });
+  await step("Deduplicate application retries", async () => {
+    assert.equal((await user("apply", application)).entries.length, 1);
+  });
   console.log("Staging journey checks passed:", passed);
 }
