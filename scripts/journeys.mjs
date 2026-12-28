@@ -172,5 +172,8 @@ export async function journeys(base, origin, inbox) {
     review = { id: credential.id, rubric: [12,14,16], note: message };
     await team.reject("moderate", review);
   });
+  await step("Grade work as platform moderator", async () => {
+    await ops("moderate", review);
+  });
   console.log("Staging journey checks passed:", passed);
 }
