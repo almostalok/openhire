@@ -298,5 +298,8 @@ export async function journeys(base, origin, inbox) {
   await step("Set a feedback deadline for assignment", async () => {
     assert.ok((await team.entry()).stages.at(-1).due);
   });
+  await step("Advance after assignment review", async () => {
+    await team("evaluate", { id, stage: round, message, outcome: "Advance" });
+  });
   console.log("Staging journey checks passed:", passed);
 }
