@@ -6,9 +6,15 @@ import assert from "node:assert/strict";
 import db from "../dist/api/db.js";
 import routes from "../dist/api/routes.js";
 import services from "../dist/api/services.js";
+if (process.env.OH_DISPOSABLE_TEST_PG) {
+  const target = new URL(process.env.OH_DISPOSABLE_TEST_PG);
+  assert.ok(["localhost", "127.0.0.1"].includes(target.hostname));
+  assert.match(target.pathname, /^\/oh_test_[a-f0-9]{20}$/);
+  assert.equal(target.search, "");
+}
 Object.assign(process.env, {
   OH_DATA: "memory://",
-  DATABASE_URL: "",
+  DATABASE_URL: process.env.OH_DISPOSABLE_TEST_PG || "",
   OH_DEMO: "0",
   OH_VALIDATED_PATHS: "1",
   OH_SMTP_URL: "",
@@ -85,6 +91,43 @@ before(async () => {
   });
 });
 after(() => db.closeDb());
+test("Recovery rejects wrong and replayed codes and signs out every session", async () => {
+  const first = client(),
+    second = client(),
+    reset = client(),
+    email = "recovery@example.org";
+  const orig = mailer.createTransport;
+  let code;
+  try {
+    await first("register", { ...account, email });
+    await second("login", { ...account, email });
+    process.env.OH_SMTP_URL = "smtp://example.invalid";
+    process.env.OH_MAIL_FROM = "test@example.invalid";
+    mailer.createTransport = () => ({
+      sendMail: async ({ text }) => {
+        code = text.match(/[a-f0-9]{32}/)[0];
+      },
+    });
+    assert.deepEqual(
+      await reset("requestRecovery", { email: "missing@example.org" }),
+      { ok: true },
+    );
+    assert.equal(code, undefined);
+    await reset("requestRecovery", { email });
+    assert.ok(code);
+    const body = { email, password: "replacement test value", code };
+    await assert.rejects(reset("recover", { ...body, code: "x".repeat(32) }));
+    await reset("recover", body);
+    assert.equal((await first()).me, null);
+    assert.equal((await second()).me, null);
+    await assert.rejects(reset("recover", body));
+    await assert.rejects(second("login", { ...account, email }));
+    assert.equal((await first("login", body)).me.email, email);
+  } finally {
+    mailer.createTransport = orig;
+    process.env.OH_SMTP_URL = "";
+  }
+});
 test("Email reminders require a confirmed address and explicit opt-in", async () => {
   await assert.rejects(user("alerts", { enabled: true }));
   await assert.rejects(user("confirmMail"));
