@@ -1,8 +1,11 @@
 {
   "name": "open-hire",
   "private": true,
+  "packageManager": "pnpm@11.25.0",
   "version": "0.1.0",
   "scripts": {
+    "test:pg": "tsc -p api/tsconfig.json && node scripts/test-pg.mjs",
+    "release": "pnpm check && pnpm test && pnpm build && pnpm audit --prod --audit-level=high",
     "worker": "node dist/api/worker.js",
     "dev": "node scripts/pdf-worker.mjs && node scripts/start.mjs dev",
     "build": "node scripts/pdf-worker.mjs && tsc -p api/tsconfig.json && next build --webpack",
@@ -20,7 +23,7 @@
     "lucide-react": "^0.562.0",
     "next": "^16.1.0",
     "nodemailer": "^11.1.0",
-    "pdfjs-dist": "^5.7.284",
+    "pdfjs-dist": "^6.2.108",
     "pg": "^8.16.3",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
