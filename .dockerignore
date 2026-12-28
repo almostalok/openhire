@@ -1,0 +1,16 @@
+**
+!package.json
+!pnpm-lock.yaml
+!app/
+!app/**
+!api/
+!api/**
+!shared/
+!shared/**
+!scripts/
+!scripts/pdf-worker.mjs
+!public/
+!public/**
+public/pdf.worker.min.mjs
+!next.config.mjs
+!tsconfig.json
