@@ -137,5 +137,8 @@ export async function journeys(base, origin, inbox) {
   await step("Allow withdrawal of reminder consent", async () => {
     assert.ok(!(await user("alerts", { enabled: false })).workspace.emailAlerts);
   });
+  await step("Save the published vacancy", async () => {
+    assert.ok((await user("save", { id: vacancy, saved: true })).saved.includes(vacancy));
+  });
   console.log("Staging journey checks passed:", passed);
 }
