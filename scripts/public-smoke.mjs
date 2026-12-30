@@ -23,6 +23,7 @@ export async function smoke(database) {
       SystemRoot: process.env.SystemRoot || "",
       PATH: process.env.PATH,
       DATABASE_URL: database,
+      NODE_ENV: "production",
       PORT: "0",
       OH_WORKER: "external",
       OH_PUBLIC_DEPLOYMENT: "1",

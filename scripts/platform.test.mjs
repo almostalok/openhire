@@ -246,6 +246,15 @@ test("Reviewed work, correction, private PDF access and withdrawal", async () =>
     ratings: [70, null],
   });
   assert.deepEqual(await team.pdf(e.id), bytes);
+  for (const version of ["second", "third"]) {
+    await user("document", {
+      content: Buffer.from("%PDF-1.4\n" + version + "\n%%EOF").toString(
+        "base64",
+      ),
+    });
+  }
+  assert.deepEqual(await team.pdf(e.id), bytes);
+  assert.equal((await db.query("select id from documents")).length, 2);
   await assert.rejects(ops.pdf(e.id));
   await user("clearDocument");
   assert.equal((await team()).entries[0].hasDocument, false);

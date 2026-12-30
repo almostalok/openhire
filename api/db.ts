@@ -6,17 +6,26 @@ export type Query = (sql: string, args?: any[]) => Promise<any[]>;
 export let query: Query;
 export let transact: <T>(fn: (q: Query) => Promise<T>) => Promise<T>;
 export let closeDb: () => Promise<void>;
-export async function connect() {
+export function validateEnvironment() {
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.OH_PUBLIC_DEPLOYMENT !== "1"
+  )
+    throw Error("Production requires OH_PUBLIC_DEPLOYMENT=1.");
   if (
     process.env.OH_PUBLIC_DEPLOYMENT === "1" &&
     (!process.env.DATABASE_URL ||
       !URL.canParse(process.env.DATABASE_URL) ||
-      !["postgres:", "postgresql:"].includes(new URL(process.env.DATABASE_URL).protocol) ||
+      !["postgres:", "postgresql:"].includes(
+        new URL(process.env.DATABASE_URL).protocol,
+      ) ||
       process.env.OH_DEMO !== "0" ||
       process.env.OH_REQUIRE_VERIFICATION !== "1" ||
       !process.env.OH_SMTP_URL ||
       !URL.canParse(process.env.OH_SMTP_URL) ||
-      !["smtp:", "smtps:"].includes(new URL(process.env.OH_SMTP_URL).protocol) ||
+      !["smtp:", "smtps:"].includes(
+        new URL(process.env.OH_SMTP_URL).protocol,
+      ) ||
       !process.env.OH_MAIL_FROM ||
       !process.env.OH_PUBLIC_URL?.startsWith("https://") ||
       !URL.canParse(process.env.OH_PUBLIC_URL) ||
@@ -25,6 +34,9 @@ export async function connect() {
     throw Error(
       "Public mode needs dedicated PostgreSQL, SMTP, HTTPS origin, disabled demos and required employer verification.",
     );
+}
+export async function connect() {
+  validateEnvironment();
   if (process.env.DATABASE_URL) {
     const pool = new Pool({
       connectionString: process.env.DATABASE_URL,
@@ -83,8 +95,14 @@ export async function connect() {
     "CREATE INDEX IF NOT EXISTS application_job ON applications(job)",
     "CREATE INDEX IF NOT EXISTS credential_owner ON credentials(member)",
     "CREATE INDEX IF NOT EXISTS member_notices ON notices(member,created)",
+    "CREATE INDEX IF NOT EXISTS document_owner ON documents(member,created desc)",
   ])
     await query(sql);
+  if (
+    process.env.OH_PUBLIC_DEPLOYMENT === "1" &&
+    (await query("select 1 from members where demo limit 1")).length
+  )
+    throw Error("Public mode refuses databases containing demo accounts.");
   if (process.env.OH_DEMO !== "0") {
     await query(
       "insert into members(id,email,role,company,demo,profile) values ('demo','team@example.invalid','employer','Studio',true,'{}') on conflict do nothing",

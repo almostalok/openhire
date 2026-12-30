@@ -222,6 +222,11 @@ export async function documentAction(me: Me, b: any) {
   const id = randomUUID();
   await transact(async (q) => {
     await q("select id from members where id=$1 for update", [me.id]);
+    // Keep files explicitly shared on applications when replacing the profile copy.
+    await q(
+      "delete from documents d where d.member=$1 and not exists (select 1 from applications a where a.member=d.member and a.data->>'documentId'=d.id)",
+      [me.id],
+    );
     await q("insert into documents values ($1,$2,$3,$4,now())", [
       id,
       me.id,

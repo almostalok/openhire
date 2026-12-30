@@ -50,6 +50,25 @@ try {
             { env, encoding: "utf8" },
           );
         const result = counts(restored).trim();
+        const restoredUrl = new URL(url);
+        restoredUrl.pathname = "/" + restored;
+        const copy = new pg.Client({ connectionString: restoredUrl.href });
+        await copy.connect();
+        try {
+          const { rows } = await copy.query(
+            "select content from documents join members on members.id=documents.member where email=$1",
+            ["journey@example.org"],
+          );
+          if (
+            rows.length !== 1 ||
+            !rows[0].content.equals(
+              Buffer.from("%PDF-1.4\n% synthetic restore fixture\n%%EOF"),
+            )
+          )
+            throw Error("Restored private PDF differs from the uploaded bytes");
+        } finally {
+          await copy.end();
+        }
         if (
           counts(name).trim() !== result ||
           !(Number(result.split("|")[4]) > 0)
