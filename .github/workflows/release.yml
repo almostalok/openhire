@@ -41,10 +41,20 @@ jobs:
           fi
       - name: Check container readiness
         run: |
-          docker run -d --name openhire-check --network host \
-            -e DATABASE_URL=postgres://postgres:ephemeral_test_only@127.0.0.1:5432/postgres \
-            -e OH_SMTP_URL=smtp://example.invalid -e OH_MAIL_FROM=test@example.invalid \
-            -e OH_PUBLIC_URL=https://staging.example.org openhire:check
-          curl -fsS --retry 12 --retry-connrefused --retry-delay 2 http://127.0.0.1:3210/health/ready
+          docker run -d --name openhire-check -p 127.0.0.1:3210:3210 \
+            --add-host host.docker.internal:host-gateway \
+            -e DATABASE_URL=postgres://postgres:ephemeral_test_only@host.docker.internal:5432/postgres \
+            -e OH_BREVO_KEY=fixture -e OH_MAIL_FROM=test@example.invalid \
+            -e OH_FREE_PILOT=1 -e OH_PILOT_EMAILS=invited@example.org \
+            -e RENDER=true -e RENDER_EXTERNAL_URL=https://staging.example.org openhire:check
+          curl -fsS --retry 12 --retry-all-errors --retry-delay 2 http://127.0.0.1:3210/health/live
+          curl -fsS --retry 12 --retry-all-errors --retry-delay 2 http://127.0.0.1:3210/health/ready
           curl -fsS http://127.0.0.1:3210/ -o /dev/null
+          register() {
+            curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:3210/api/register \
+              -H 'Origin: https://staging.example.org' -H 'x-open-hire: web' -H 'Content-Type: application/json' \
+              -d "{\"email\":\"$1@example.org\",\"password\":\"synthetic pass\",\"role\":\"employer\",\"company\":\"Fixture\"}"
+          }
+          test "$(register outsider)" = 403
+          test "$(register invited)" = 201
           docker stop openhire-check

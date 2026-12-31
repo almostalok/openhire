@@ -10,7 +10,7 @@
     "dev": "node scripts/pdf-worker.mjs && node scripts/start.mjs dev",
     "build": "node scripts/pdf-worker.mjs && tsc -p api/tsconfig.json && next build --webpack",
     "start": "node scripts/start.mjs start",
-    "test": "tsc -p api/tsconfig.json && node --test scripts/flows.test.mjs scripts/coaching-tests.mjs scripts/platform.test.mjs",
+    "test": "tsc -p api/tsconfig.json && node --test scripts/flows.test.mjs scripts/coaching-tests.mjs scripts/platform.test.mjs scripts/mail.test.mjs",
     "check": "tsc --noEmit && tsc -p api/tsconfig.json --noEmit"
   },
   "dependencies": {

@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: openhire
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /health/live
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: OH_BREVO_KEY
+        sync: false
+      - key: OH_MAIL_FROM
+        sync: false
+      - key: OH_PILOT_EMAILS
+        sync: false
+      - key: OH_AI
+        value: "off"
+      - key: OH_FREE_PILOT
+        value: "1"

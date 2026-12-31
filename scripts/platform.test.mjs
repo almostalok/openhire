@@ -18,6 +18,8 @@ Object.assign(process.env, {
   OH_DEMO: "0",
   OH_VALIDATED_PATHS: "1",
   OH_SMTP_URL: "",
+  OH_BREVO_KEY: "",
+  OH_FREE_PILOT: "0",
   OH_AUTHORIZED_FEEDS: "[]",
   OH_REQUIRE_VERIFICATION: "1",
   OH_AI: "off",

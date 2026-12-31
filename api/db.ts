@@ -7,6 +7,20 @@ export let query: Query;
 export let transact: <T>(fn: (q: Query) => Promise<T>) => Promise<T>;
 export let closeDb: () => Promise<void>;
 export function validateEnvironment() {
+  if (process.env.RENDER === "true" && !process.env.OH_PUBLIC_URL)
+    process.env.OH_PUBLIC_URL = process.env.RENDER_EXTERNAL_URL || "";
+  if (
+    process.env.OH_FREE_PILOT === "1" &&
+    (process.env.OH_PUBLIC_DEPLOYMENT !== "1" ||
+      !process.env.OH_PILOT_EMAILS?.trim() ||
+      process.env.OH_AI !== "off" ||
+      process.env.STRIPE_SECRET_KEY ||
+      !process.env.OH_BREVO_KEY?.trim() ||
+      !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(process.env.OH_MAIL_FROM || ""))
+  )
+    throw Error(
+      "Free pilot requires public mode, invited emails, a Brevo sender, disabled external AI and no Stripe key.",
+    );
   if (
     process.env.NODE_ENV === "production" &&
     process.env.OH_PUBLIC_DEPLOYMENT !== "1"
@@ -21,18 +35,19 @@ export function validateEnvironment() {
       ) ||
       process.env.OH_DEMO !== "0" ||
       process.env.OH_REQUIRE_VERIFICATION !== "1" ||
-      !process.env.OH_SMTP_URL ||
-      !URL.canParse(process.env.OH_SMTP_URL) ||
-      !["smtp:", "smtps:"].includes(
-        new URL(process.env.OH_SMTP_URL).protocol,
-      ) ||
+      (!process.env.OH_BREVO_KEY?.trim() &&
+        (!process.env.OH_SMTP_URL ||
+          !URL.canParse(process.env.OH_SMTP_URL) ||
+          !["smtp:", "smtps:"].includes(
+            new URL(process.env.OH_SMTP_URL).protocol,
+          ))) ||
       !process.env.OH_MAIL_FROM ||
       !process.env.OH_PUBLIC_URL?.startsWith("https://") ||
       !URL.canParse(process.env.OH_PUBLIC_URL) ||
       new URL(process.env.OH_PUBLIC_URL).origin !== process.env.OH_PUBLIC_URL)
   )
     throw Error(
-      "Public mode needs dedicated PostgreSQL, SMTP, HTTPS origin, disabled demos and required employer verification.",
+      "Public mode needs dedicated PostgreSQL, email delivery, HTTPS origin, disabled demos and required employer verification.",
     );
 }
 export async function connect() {

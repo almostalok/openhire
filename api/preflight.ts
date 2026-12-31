@@ -1,5 +1,5 @@
 import { Client } from "pg";
-import nodemailer from "nodemailer";
+import { mailTransport } from "./mail";
 import { validateEnvironment } from "./db";
 
 // Run inside the candidate production image before routing traffic.
@@ -39,10 +39,10 @@ async function preflight() {
   } finally {
     await db.end();
   }
-  const transport = nodemailer.createTransport(env.OH_SMTP_URL!);
+  const transport = mailTransport();
   try {
     await transport.verify();
-    console.log("SMTP connection verified. Check delivery separately.");
+    console.log("Email provider checked. Check delivery separately.");
   } finally {
     transport.close();
   }

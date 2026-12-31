@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import nodemailer from "nodemailer";
+import { mailReady, mailTransport } from "./mail";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { BadRequestException } from "@nestjs/common";
 import { Me, day, nextDue } from "../shared/catalog";
@@ -19,7 +19,7 @@ const env = process.env;
 const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 export async function requestRecovery(email: string) {
-  if (!env.OH_SMTP_URL || !env.OH_MAIL_FROM)
+  if (!mailReady())
     throw new BadRequestException("Email recovery is unavailable.");
   const code = randomBytes(16).toString("hex");
   const [row] = await query(
@@ -27,8 +27,7 @@ export async function requestRecovery(email: string) {
     [email, digest(code)],
   );
   if (!row) return;
-  void nodemailer
-    .createTransport(env.OH_SMTP_URL)
+  void mailTransport()
     .sendMail({
       from: env.OH_MAIL_FROM,
       to: email,
@@ -69,7 +68,7 @@ export async function recover(
 }
 export async function confirmMail(me: Me, code?: unknown) {
   check(
-    !me.demo && env.OH_SMTP_URL && env.OH_MAIL_FROM,
+    !me.demo && mailReady(),
     "Email delivery is unavailable.",
   );
   if (code === undefined) {
@@ -80,7 +79,7 @@ export async function confirmMail(me: Me, code?: unknown) {
     );
     check(rows.length, "Wait two minutes before requesting another code.");
     try {
-      await nodemailer.createTransport(env.OH_SMTP_URL).sendMail({
+      await mailTransport().sendMail({
         from: env.OH_MAIL_FROM,
         to: me.email,
         subject: "Confirm your Open Hire email",
@@ -289,9 +288,8 @@ export async function scheduled() {
       c.id + c.data.due,
     );
   }
-  const smtp = env.OH_SMTP_URL;
-  if (!smtp || !env.OH_MAIL_FROM) return;
-  const transport = nodemailer.createTransport(smtp);
+  if (!mailReady()) return;
+  const transport = mailTransport();
   for (let n = 0; n < 20; n++) {
     const record = await transact(async (q) => {
       const [row] = await q(
@@ -382,5 +380,5 @@ export function startJobs() {
     }
   }
   void tick();
-  return setInterval(tick, 60000);
+  return setInterval(tick, env.OH_FREE_PILOT === "1" ? 900000 : 60000);
 }

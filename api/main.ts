@@ -18,7 +18,9 @@ async function start() {
   });
   const http = app.getHttpAdapter().getInstance();
   http.disable("x-powered-by");
-  if (live) http.set("trust proxy", "loopback");
+  const render = live && process.env.RENDER === "true";
+  if (live) http.set("trust proxy", render ? 1 : "loopback");
+  http.get("/health/live", (_req: any, res: any) => res.json({ live: true }));
   http.use((req: any, res: any, next: () => void) => {
     if (live) {
       res.setHeader("Strict-Transport-Security", "max-age=31536000");
@@ -88,7 +90,7 @@ async function start() {
   });
   app.useStaticAssets(join(process.cwd(), "out"), { index: "index.html" });
   const port = Number(process.env.PORT || 3210);
-  await app.listen(port, "127.0.0.1");
+  await app.listen(port, render ? "0.0.0.0" : "127.0.0.1");
   console.log("Open Hire ready at " + (await app.getUrl()));
   const timer = process.env.OH_WORKER === "external" ? undefined : startJobs();
   async function stop() {

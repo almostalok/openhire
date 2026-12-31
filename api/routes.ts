@@ -15,6 +15,7 @@ import { promisify } from "node:util";
 import { z } from "zod";
 import { query, transact } from "./db";
 import { coach, aiReady } from "./coach";
+import { mailReady } from "./mail";
 import { privateLine } from "../shared/portfolio";
 import {
   admin,
@@ -279,7 +280,7 @@ async function snapshot(me: Me | null): Promise<Model> {
     credentials: await passportRecords(me),
     ops: await admin(me),
     billing: billingReady(),
-    mailReady: !!(process.env.OH_SMTP_URL && process.env.OH_MAIL_FROM),
+    mailReady: mailReady(),
     sampleSharing: process.env.OH_DEMO !== "0",
     documentName: docs[0]?.name,
     notices: await query(
@@ -357,6 +358,15 @@ export class Hiring {
       return login(body.role === "employer" ? "demo" : "visitor0");
     if (action === "register") {
       const { email, password } = read(credentials, body);
+      if (
+        process.env.OH_FREE_PILOT === "1" &&
+        !(process.env.OH_PILOT_EMAILS || "")
+          .split(",")
+          .some((x) => x.trim().toLowerCase() === email)
+      )
+        throw new ForbiddenException(
+          "Registration is currently limited to invited email addresses.",
+        );
       const role = read(z.enum(["candidate", "employer"]), body.role);
       const p =
         role === "candidate"
