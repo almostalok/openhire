@@ -64,10 +64,18 @@ export function Applicants({ target }: { target: string }) {
     [id, pick] = useState(target);
   const j = data.jobs.find((j) => j.id === focus) || data.jobs[0];
   const [queue, setQueue] = useState("All");
+  const [order, sortBy] = useState("due");
+  const [minimum, setMinimum] = useState("");
   const matches = data.entries.filter(
     (e) =>
       e.job === j?.id &&
-      e.profile.skills.toLowerCase().includes(q.toLowerCase()) &&
+      q
+        .toLowerCase()
+        .split(",")
+        .every((term) =>
+          e.profile.skills.toLowerCase().includes(term.trim()),
+        ) &&
+      (!minimum || (e.score != null && e.score >= Number(minimum))) &&
       e.profile.years >= Number(years) &&
       (!budget || e.match === "Within budget"),
   );
@@ -94,7 +102,15 @@ export function Applicants({ target }: { target: string }) {
           : currentStatus(e) === k);
   const list = matches
     .filter((e) => inQueue(e, queue))
-    .sort((a, b) => (nextDue(a) || "z").localeCompare(nextDue(b) || "z"));
+    .sort((a, b) =>
+      order === "score"
+        ? (b.score ?? -1) - (a.score ?? -1)
+        : order === "years"
+          ? b.profile.years - a.profile.years
+          : order === "due"
+            ? (nextDue(a) || "z").localeCompare(nextDue(b) || "z")
+            : (b.scores[Number(order)] ?? -1) - (a.scores[Number(order)] ?? -1),
+    );
   const current = matches.find((e) => e.id === id);
   return (
     <section className="desk recruiting">
@@ -184,9 +200,9 @@ export function Applicants({ target }: { target: string }) {
               )}
             </details>
           </div>
-          <div className="bar">
+          <div className="bar scoutFilters">
             <input
-              placeholder="Filter by skill"
+              placeholder="Skills, e.g. SQL, Python"
               aria-label="Skill"
               value={q}
               onChange={(e) => search(e.target.value)}
@@ -207,6 +223,29 @@ export function Applicants({ target }: { target: string }) {
               />
               Within budget
             </label>
+            <input
+              type="number"
+              aria-label="Minimum score"
+              min="0"
+              max="100"
+              value={minimum}
+              onChange={(e) => setMinimum(e.target.value)}
+              placeholder="Min. score"
+            />
+            <select
+              aria-label="Sort applicants"
+              value={order}
+              onChange={(e) => sortBy(e.target.value)}
+            >
+              <option value="due">Feedback due first</option>
+              <option value="score">Highest score</option>
+              <option value="years">Most experience</option>
+              {j.skills.map((s, i) => (
+                <option key={s} value={i}>
+                  Best in {s}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="chips choice queues">
             {groups.map((k) => (

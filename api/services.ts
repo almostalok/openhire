@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import {refreshIndex} from "./indexJobs";
+import { refreshIndex } from "./indexJobs";
 import { mailReady, mailTransport } from "./mail";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { BadRequestException } from "@nestjs/common";
@@ -68,10 +68,7 @@ export async function recover(
   check(ok, "Invalid or expired reset code.");
 }
 export async function confirmMail(me: Me, code?: unknown) {
-  check(
-    !me.demo && mailReady(),
-    "Email delivery is unavailable.",
-  );
+  check(!me.demo && mailReady(), "Email delivery is unavailable.");
   if (code === undefined) {
     const value = randomBytes(8).toString("hex");
     const rows = await query(
@@ -372,7 +369,7 @@ export function startJobs() {
       await scheduled();
       if (Date.now() - lastFeed > 6 * 3600000) {
         await refreshFeeds();
-        if(env.OH_JOB_INDEX==="1") await refreshIndex(query);
+        if (env.OH_JOB_INDEX === "1") await refreshIndex();
         lastFeed = Date.now();
       }
     } catch {

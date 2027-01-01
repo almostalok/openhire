@@ -8,27 +8,24 @@ import routes from "../dist/api/routes.js";
 import services from "../dist/api/services.js";
 import indexJobs from "../dist/api/indexJobs.js";
 import filters from "../dist/shared/jobFilters.js";
-test("Only open postings with source metadata enter job results", () => {
-  const now = Date.parse("2027-01-01T10:00:00Z");
-  const url = "https://useastra.in/jobs/example-12345";
-  const html =
-    '<script type="application/ld+json">' +
-    JSON.stringify({
-      "@graph": [
-        {
-          "@type": "JobPosting",
-          title: "Software Developer",
-          datePosted: "2026-12-31",
-          hiringOrganization: { name: "Example" },
-          employmentType: "FULL_TIME",
-        },
-      ],
-    }) +
-    "</script> Apply now Where Pune (Hybrid) 0–2 years SQL";
-  const job = indexJobs.vacancy("Astra", url, html, now);
+test("Direct form listings validate host, geography, availability and skills", () => {
+  const job = {
+    title: "Software Developer",
+    location: "Pune, India",
+    employmentType: "FullTime",
+    workplaceType: "Hybrid",
+    descriptionPlain: "0–2 years SQL",
+    applyUrl:
+      "https://jobs.ashbyhq.com/example/12345678-1234-1234-1234-123456789012/application",
+  };
+  const make = (overrides = {}) =>
+    indexJobs.formListing("ashby", "example", "Example", {
+      ...job,
+      ...overrides,
+    });
   assert.ok(
     filters.matches(
-      job,
+      make(),
       {
         ...filters.allFilters,
         mode: "Hybrid",
@@ -40,12 +37,9 @@ test("Only open postings with source metadata enter job results", () => {
       "SQL",
     ),
   );
-  assert.equal(indexJobs.vacancy("Astra", url, "(Closed) " + html, now), null);
-  assert.equal(
-    indexJobs.vacancy("Astra", url, html.replace("Apply now", ""), now),
-    null,
-  );
-  assert.equal(Date.parse(job.expires) - now, 86400000);
+  assert.equal(make({ isListed: false }), null);
+  assert.equal(make({ location: "London" }), null);
+  assert.equal(make({ applyUrl: "https://example.org/jobs" }), null);
 });
 if (process.env.OH_DISPOSABLE_TEST_PG) {
   const target = new URL(process.env.OH_DISPOSABLE_TEST_PG);

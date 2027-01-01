@@ -2,6 +2,7 @@ import { JobFilters } from "./jobFilters";
 import { allFilters, matches } from "../shared/jobFilters";
 import { useState, type ReactNode, type FormEvent } from "react";
 import {
+  range,
   day,
   Job,
   Entry,
@@ -381,124 +382,151 @@ function FeedForm() {
     </>
   );
 }
-export function Partners({ items }: { items?: Listing[] }) {
-  const { data, run, go } = useApp(),
-    [q, set] = useState("");
+export function Partners({
+  items,
+  preview = false,
+}: {
+  items?: Listing[];
+  preview?: boolean;
+}) {
+  const { data, run, go, open } = useApp();
+  const [q, set] = useState("");
   const [criteria, change] = useState(allFilters);
   const [selected, select] = useState<Listing | null>(null);
-  const roles =
-    items ?? (data.listings ?? []).filter((i) => matches(i, criteria, q));
+  const [page, more] = useState(12);
+  const native =
+    items || preview ? [] : data.jobs.filter((j) => !j.closed && !j.sample);
+  const available = [...native, ...(data.listings ?? [])];
+  const filtered = items ?? available.filter((i) => matches(i, criteria, q));
+  const counts = new Map<string, number>();
+  const roles = filtered
+    .map((i) => {
+      const n = counts.get(i.company) ?? 0;
+      counts.set(i.company, n + 1);
+      return { i, n: "source" in i ? n : -1 };
+    })
+    .sort((a, b) => a.n - b.n)
+    .map((row) => row.i);
   if (items && !items.length) return null;
-  if (!data.listings?.length) return null;
+  if (!available.length && !items) return null;
   const canTrack = data.me?.role === "candidate" && !data.me.demo;
+  const track = (i: Listing) => {
+    if (canTrack && !data.external?.some((r) => r.listing.id === i.id))
+      void run("trackExternal", { id: i.id, status: "Opened" });
+  };
   return (
-    <section className="partnerFeed">
-      <h3>Open roles · {roles.length}</h3>
-      {!items && (
-        <div className="sourceTabs">
-          {["", ...new Set(data.listings.map((l) => l.source))].map((s) => (
-            <button
-              key={s}
-              aria-pressed={criteria.source === s}
-              onClick={() => change({ ...criteria, source: s })}
-            >
-              {s || "All sources"} ·{" "}
-              {data.listings!.filter((l) => !s || l.source === s).length}
-            </button>
-          ))}
-        </div>
+    <section className="partnerFeed openings">
+      {!items && !preview && (
+        <>
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => {
+              set(e.target.value);
+              more(12);
+            }}
+            aria-label="Search jobs"
+            placeholder="Search by role, company, skill or city"
+          />
+          <JobFilters
+            roles={available}
+            value={criteria}
+            onChange={(v) => {
+              change(v);
+              more(12);
+            }}
+            reset={() => {
+              change(allFilters);
+              set("");
+              more(12);
+            }}
+          />
+        </>
       )}
-      <p>
-        Explore here. Apply on the original portal.{" "}
-        {canTrack
-          ? "Select Apply to start tracking. Mark it applied after you submit."
-          : "Sign in with a candidate account to track your progress."}
-      </p>
-      {!items && (
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => set(e.target.value)}
-          aria-label="Search external jobs"
-          placeholder="Search external jobs"
-        />
-      )}
-      {!items && (
-        <JobFilters
-          roles={data.listings}
-          value={criteria}
-          onChange={change}
-          reset={() => {
-            change(allFilters);
-            set("");
-          }}
-        />
-      )}
-      {!roles.length && <p>No matching external jobs.</p>}
+      <div className="boardHeading">
+        <h3>
+          {preview
+            ? "Explore open jobs"
+            : items
+              ? "More openings"
+              : "Open jobs"}{" "}
+          <span>{roles.length}</span>
+        </h3>
+        {preview && <button onClick={() => go("jobs")}>View all jobs ↗</button>}
+      </div>
+      {!roles.length && <p>No roles match these filters.</p>}
       <div className="partnerGrid">
-        {roles?.map((i) => {
-          const record = data.external?.find((r) => r.listing.id === i.id);
+        {roles.slice(0, preview ? 3 : page).map((i, index) => {
+          const external = "source" in i;
+          const record =
+            external && data.external?.find((r) => r.listing.id === i.id);
+          const show = () => (external ? select(i) : open(i));
+          const chips = [
+            external ? i.jobType : i.intern ? "Internship" : "Full-time",
+            i.mode,
+            i.experience,
+          ].filter((x) => x && x !== "Undisclosed");
           return (
-            <article key={i.id}>
-              <small>
-                <span
-                  className={
-                    "portalTag " + (i.source === "Astra" ? "astra" : "")
-                  }
-                >
-                  {i.source}
-                </span>{" "}
-                · External
-              </small>
-              <h3>
-                <button className="roleLink" onClick={() => select(i)}>
-                  {i.title}
-                </button>
-              </h3>
-              <b>{i.company}</b>
-              <p>
-                {i.city} · {i.mode} · {i.pay || "Pay undisclosed"}
-              </p>
-              <small>
-                {[i.jobType, i.field, i.experience].filter(Boolean).join(" · ")}
-              </small>
-              {i.eligibility && <p>{i.eligibility}</p>}
-              <small>
-                Checked {date(i.checked)}{" "}
-                {(!i.indexed || i.deadline || i.source === "Unstop") && (
-                  <> · Closes {date(i.deadline || i.expires)}</>
-                )}
-              </small>
+            <article key={i.id} className={"vacancyCard hue" + (index % 6)}>
+              <div className="cardPaper">
+                <div className="companyLine">
+                  <span className="initialMark">
+                    {i.company.trim().slice(0, 2).toUpperCase()}
+                  </span>
+                  <b>{i.company}</b>
+                  {!external && (
+                    <span className="nativeRole">Open Hire direct</span>
+                  )}
+                </div>
+                <h3>
+                  <button className="roleLink" onClick={show}>
+                    {i.title}
+                  </button>
+                </h3>
+                <div className="cardChips">
+                  {chips.map((v, k) => (
+                    <span key={k}>{v}</span>
+                  ))}
+                </div>
+              </div>
               <footer>
-                <button className="white" onClick={() => select(i)}>
+                <div>
+                  <b>
+                    {external ? i.pay || i.field || "Open position" : range(i)}
+                  </b>
+                  <small>{i.city}</small>
+                </div>
+                <button className="jobDetails" onClick={show}>
                   Details
                 </button>
-                <a
-                  href={i.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => {
-                    if (canTrack && !record)
-                      void run("trackExternal", { id: i.id, status: "Opened" });
-                  }}
-                >
-                  Apply on {i.indexed ? i.source : new URL(i.url).hostname} ↗
-                </a>
-                {record && (
-                  <button className="white" onClick={() => go("tracker")}>
-                    {record.status} · Track
-                  </button>
+                {external && (
+                  <a
+                    href={i.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => track(i)}
+                  >
+                    Apply ↗
+                  </a>
                 )}
               </footer>
+              {record && (
+                <button className="white" onClick={() => go("tracker")}>
+                  {record.status} · Track
+                </button>
+              )}
             </article>
           );
         })}
       </div>
+      {!preview && roles.length > page && (
+        <button className="moreJobs" onClick={() => more(page + 12)}>
+          Show more jobs ↓
+        </button>
+      )}
       {selected && (
         <Sheet close={() => select(null)}>
-          <small>
-            {selected.source} · {selected.company}
-          </small>
+          <small>{selected.company}</small>
           <h2>{selected.title}</h2>
           <p>
             {selected.city} · {selected.mode}
@@ -515,7 +543,7 @@ export function Partners({ items }: { items?: Listing[] }) {
               "Last checked": date(selected.checked),
               "Apply by": selected.deadline
                 ? date(selected.deadline)
-                : selected.indexed && selected.source === "Astra"
+                : selected.indexed
                   ? undefined
                   : date(selected.expires),
             }).map(([k, v]) => (
@@ -525,10 +553,7 @@ export function Partners({ items }: { items?: Listing[] }) {
               </div>
             ))}
           </dl>
-          <p>
-            Confirm the latest requirements and availability on{" "}
-            {selected.source} before submitting.
-          </p>
+          <p>Continue to the application form for {selected.company}.</p>
           <a
             className="portalApply"
             target="_blank"
@@ -543,7 +568,7 @@ export function Partners({ items }: { items?: Listing[] }) {
               select(null);
             }}
           >
-            Apply on {selected.source} ↗
+            Apply ↗
           </a>
         </Sheet>
       )}
@@ -569,9 +594,7 @@ export function ExternalTracker() {
           const live = data.listings?.find((l) => l.id === i.id);
           return (
             <article key={i.id}>
-              <small>
-                {i.source} · Updated {date(updated)}
-              </small>
+              <small>Updated {date(updated)}</small>
               <h3>{i.title}</h3>
               <b>
                 {i.company} · {i.city}
@@ -606,7 +629,7 @@ export function ExternalTracker() {
               <footer>
                 {live ? (
                   <a href={live.url} target="_blank" rel="noopener noreferrer">
-                    Apply on {live.source} ↗
+                    Apply ↗
                   </a>
                 ) : (
                   <small>Listing unavailable</small>

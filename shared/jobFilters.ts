@@ -5,9 +5,9 @@ export const allFilters = {
   field: "",
   jobType: "",
   years: "",
-  source: "",
   city: "",
   pay: "",
+  ranked: "",
 };
 export type Filters = typeof allFilters;
 export function describe(j: Job | Listing) {
@@ -30,7 +30,7 @@ export function describe(j: Job | Listing) {
 }
 export function acceptsYears(value: string, years: number) {
   const s = value.toLowerCase().trim();
-  if (s==="fresher / experienced") return true;
+  if (s === "fresher / experienced") return true;
   if (/month/.test(s)) return false;
   const range = s.match(/(\d+(?:\.\d+)?)\s*(?:[-–—]|to)\s*(\d+(?:\.\d+)?)/);
   if (range) return years >= Number(range[1]) && years <= Number(range[2]);
@@ -45,7 +45,8 @@ export function acceptsYears(value: string, years: number) {
 export function matches(j: Job | Listing, filters: Filters, query: string) {
   const r = describe(j);
   return (
-    (["mode", "field", "jobType", "source", "city"] as const).every(
+    (!filters.ranked || !("source" in j)) &&
+    (["mode", "field", "jobType", "city"] as const).every(
       (k) => !filters[k] || filters[k].toLowerCase() === r[k]?.toLowerCase(),
     ) &&
     (!filters.years || acceptsYears(r.experience, Number(filters.years))) &&
@@ -55,7 +56,6 @@ export function matches(j: Job | Listing, filters: Filters, query: string) {
       r.company,
       r.city,
       r.mode,
-      r.source,
       r.field,
       r.jobType,
       r.experience,

@@ -768,7 +768,21 @@ export class Hiring {
                   body.time,
                 )
               : undefined;
-          stages.push({ kind, id, prompt: note(), time, created: after(0) });
+          const questions =
+            kind === "Assignment"
+              ? read(
+                  z.array(z.string().trim().min(3).max(300)).max(5),
+                  body.questions ?? [],
+                )
+              : undefined;
+          stages.push({
+            kind,
+            id,
+            prompt: note(),
+            questions,
+            time,
+            created: after(0),
+          });
         } else if (
           !stage ||
           stage.outcome ||
@@ -792,6 +806,13 @@ export class Hiring {
         } else if (action === "complete") {
           if (stage.kind === "Assignment") {
             if (employer) deny("Only the applicant can submit work.");
+            if (stage.questions?.length)
+              stage.answers = read(
+                z
+                  .array(z.string().trim().min(1).max(1200))
+                  .length(stage.questions.length),
+                body.answers,
+              );
             stage.submission = note();
           } else if (!stage.accepted || Date.parse(stage.time!) > Date.now())
             deny("Wait until the confirmed interview has taken place.");

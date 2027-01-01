@@ -268,6 +268,7 @@ export async function publicFeed(jobs: Job[]) {
   )
     .map((r) => r.data as Listing)
     .filter((r) => {
+      if (r.indexed && !r.source.startsWith("forms:")) return false;
       if (seen.has(key(r))) return false;
       seen.add(key(r));
       return true;

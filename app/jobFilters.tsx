@@ -15,7 +15,7 @@ export function JobFilters({
 }) {
   const records = roles.map(describe);
   const field = (
-    key: Exclude<keyof Filters, "pay" | "years">,
+    key: Exclude<keyof Filters, "pay" | "years" | "ranked">,
     label: string,
     defaults: string[] = [],
   ) => {
@@ -65,7 +65,6 @@ export function JobFilters({
       {field("field", "Field", paths)}
       {field("mode", "Work mode", ["Remote", "Hybrid", "On-site"])}
       {field("city", "Location")}
-      {field("source", "Source")}
       <label>
         Compensation
         <select
@@ -74,6 +73,16 @@ export function JobFilters({
         >
           <option value="">Any</option>
           <option value="yes">Pay disclosed</option>
+        </select>
+      </label>
+      <label>
+        Leaderboard
+        <select
+          value={value.ranked}
+          onChange={(e) => onChange({ ...value, ranked: e.target.value })}
+        >
+          <option value="">All jobs</option>
+          <option value="yes">Ranked jobs only</option>
         </select>
       </label>
       <button className="white" onClick={reset}>

@@ -26,6 +26,8 @@ export type History = {
   feedback: { delivered: number; total: number; percent: number | null };
 };
 export type Stage = {
+  questions?: string[];
+  answers?: string[];
   review?: string;
   reviewDue?: string;
   answer?: string;

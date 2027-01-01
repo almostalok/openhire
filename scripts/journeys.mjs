@@ -369,14 +369,29 @@ export async function journeys(base, origin, inbox) {
     assert.ok((await user.entry()).answered);
   });
   await step("Invite candidate to assignment", async () => {
-    await team("invite", { id, kind: "Assignment", message });
+    await team("invite", {
+      id,
+      kind: "Assignment",
+      message,
+      questions: ["Which checks would you automate?"],
+    });
     round = (await user.entry()).stages.at(-1).id;
   });
   await step("Reject employer submission on behalf of candidate", async () => {
     await team.reject("complete", { id, stage: round, message });
   });
   await step("Submit candidate assignment", async () => {
-    await user("complete", { id, stage: round, message });
+    await user.reject("complete", { id, stage: round, message });
+    await user("complete", {
+      id,
+      stage: round,
+      message,
+      answers: ["Validate the daily totals."],
+    });
+    assert.equal(
+      (await team.entry()).stages.at(-1).answers[0],
+      "Validate the daily totals.",
+    );
   });
   await step("Set a feedback deadline for assignment", async () => {
     assert.ok((await team.entry()).stages.at(-1).due);

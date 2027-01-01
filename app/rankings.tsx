@@ -85,6 +85,7 @@ export function Rankings({ focus }: { focus: string }) {
       : preferencesFor(data.me!.profile).path,
   );
   const [selected, select] = useState<number | null>(null);
+  const [metric, pickMetric] = useState(-1);
   const [sampleMode, setSample] = useState(false);
   const entry = career
     ? undefined
@@ -173,16 +174,20 @@ export function Rankings({ focus }: { focus: string }) {
       ].filter((n) => n[1])
     : [];
   const reset = () => {
+    pickMetric(-1);
     select(null);
     setSample(false);
   };
   const result = credential ?? (sample ? attempt : undefined);
+  const scoped = entry && metric >= 0 ? rows[metric] : undefined;
+  const shownGroup = scoped ? scoped.comparison : group;
+  const shownScore = scoped ? scoped.score : score;
   const status =
-    score === null
+    shownScore == null
       ? "Awaiting evidence"
-      : group?.rank
-        ? rankText(group)
-        : group
+      : shownGroup?.rank
+        ? rankText(shownGroup)
+        : shownGroup
           ? "Forming"
           : "Private";
   return (
@@ -274,6 +279,23 @@ export function Rankings({ focus }: { focus: string }) {
         </Blank>
       ) : (
         <>
+          {entry && (
+            <div className="chips choice metricSwitch">
+              {["Overall", ...rows.map((r) => r.name)].map((name, i) => (
+                <button
+                  key={i}
+                  aria-pressed={metric === i - 1}
+                  className={metric === i - 1 ? "active" : ""}
+                  onClick={() => {
+                    pickMetric(i - 1);
+                    select(i === 0 ? null : i - 1);
+                  }}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="rankBanner">
             <div aria-live="polite">
               <small>
@@ -282,36 +304,42 @@ export function Rankings({ focus }: { focus: string }) {
                   ? sample
                     ? "SAMPLE / " + skill
                     : "CAREER / " + skill
-                  : "JOB / " + currentStatus(entry!)}
+                  : "JOB / " + (scoped?.name ?? currentStatus(entry!))}
               </small>
               <strong>{status}</strong>
               <p>
-                {group?.rank
-                  ? (group.count < 50 ? "Provisional · " : "") +
-                    group.count +
+                {shownGroup?.rank
+                  ? (shownGroup.count < 50 ? "Provisional · " : "") +
+                    shownGroup.count +
                     " comparable " +
                     (career ? "participants" : "applicants")
-                  : score == null
+                  : shownScore == null
                     ? career
                       ? "Start with a Skills Passport assessment."
                       : "Your rank starts with the first scored skill."
-                    : group
-                      ? standing(0, group.count) + " to show your rank"
+                    : shownGroup
+                      ? standing(0, shownGroup.count) + " to show your rank"
                       : "Opt in through Skills Passport to compare."}
               </p>
             </div>
             <div className="rankSummary">
               <div>
-                <small>{career ? "Assessment" : "Weighted score"}</small>
+                <small>
+                  {career
+                    ? "Assessment"
+                    : scoped
+                      ? "Skill score"
+                      : "Weighted score"}
+                </small>
                 <b>
-                  {score ?? "—"}
+                  {shownScore ?? "—"}
                   <em> /100</em>
                 </b>
               </div>
               <div>
                 <small>Group average</small>
                 <b>
-                  {group?.average ?? "—"}
+                  {shownGroup?.average ?? "—"}
                   <em> /100</em>
                 </b>
               </div>
@@ -342,7 +370,10 @@ export function Rankings({ focus }: { focus: string }) {
                   <button
                     key={r.name}
                     aria-pressed={r === row}
-                    onClick={() => select(i)}
+                    onClick={() => {
+                      select(i);
+                      if (entry) pickMetric(i);
+                    }}
                   >
                     <div>
                       <b>{r.name}</b>

@@ -141,6 +141,17 @@ export function Rounds({ e }: { e: Entry }) {
             </a>
           )}
           <p>{s.prompt}</p>
+          {s.questions?.map(
+            (question, i) =>
+              (employer || s.answers) && (
+                <div key={i}>
+                  <b>
+                    {i + 1}. {question}
+                  </b>
+                  {s.answers && <p className="bubble">{s.answers[i]}</p>}
+                </div>
+              ),
+          )}
           {s.submission && (
             <>
               <small>
@@ -223,13 +234,23 @@ export function Rounds({ e }: { e: Entry }) {
                 className="stack"
                 onSubmit={(ev) => {
                   ev.preventDefault();
-                  void send(
-                    "complete",
-                    Object.fromEntries(new FormData(ev.currentTarget)),
-                  );
+                  const f = new FormData(ev.currentTarget);
+                  void send("complete", {
+                    message: f.get("message"),
+                    answers: f.getAll("answer"),
+                  });
                 }}
               >
                 <Note title="Your response" maxLength={2000} name="message" />
+                {s.questions?.map((question, i) => (
+                  <Note
+                    key={i}
+                    title={question}
+                    name="answer"
+                    minLength={1}
+                    maxLength={1200}
+                  />
+                ))}
                 <small>
                   Share only with this employer. Feedback is due within five
                   days.
@@ -294,7 +315,7 @@ export function Rounds({ e }: { e: Entry }) {
       ))}
       {employer && ready && (
         <details key={stages.length}>
-          <summary>Invite to next round</summary>
+          <summary>Invite to interview or custom assessment</summary>
           <form
             className="stack"
             onSubmit={(ev) => {
@@ -302,6 +323,10 @@ export function Rounds({ e }: { e: Entry }) {
               const f = new FormData(ev.currentTarget);
               void send("invite", {
                 kind,
+                questions: String(f.get("questions") || "")
+                  .split("\n")
+                  .map((q) => q.trim())
+                  .filter(Boolean),
                 time:
                   kind === "Interview"
                     ? new Date(f.get("time") + "+05:30").toISOString()
@@ -314,7 +339,7 @@ export function Rounds({ e }: { e: Entry }) {
               Round type
               <select value={kind} onChange={(ev) => choose(ev.target.value)}>
                 <option>Interview</option>
-                <option>Assignment</option>
+                <option value="Assignment">Custom assessment</option>
               </select>
             </label>
             {kind === "Interview" && (
@@ -334,6 +359,16 @@ export function Rounds({ e }: { e: Entry }) {
               maxLength={2000}
               name="message"
             />
+            {kind === "Assignment" && (
+              <Note
+                title="Custom questions · up to five, one per line"
+                name="questions"
+                required={false}
+                minLength={0}
+                maxLength={1504}
+                placeholder="What would you test first?"
+              />
+            )}
             <small>
               Feedback is due five days after completion. This round does not
               affect the candidate’s career ranking.

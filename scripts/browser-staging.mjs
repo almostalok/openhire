@@ -66,7 +66,6 @@ export async function browserChecks(base, origin) {
               ["My experience", "0"],
               ["Work mode", "Remote"],
               ["Location", "Pune"],
-              ["Source", "Fixture portal"],
             ])
               await choose(name, value);
             const result = page.getByText("External Analyst", { exact: true });
@@ -77,7 +76,7 @@ export async function browserChecks(base, origin) {
             assert.equal(context.pages().length, 1);
             assert.equal(
               await sheet
-                .getByRole("link", { name: "Apply on Fixture portal ↗" })
+                .getByRole("link", { name: "Apply ↗" })
                 .getAttribute("href"),
               "https://example.org/opening",
             );
@@ -97,9 +96,7 @@ export async function browserChecks(base, origin) {
               .first()
               .waitFor();
             const popup = context.waitForEvent("page", { timeout: 5000 });
-            await page
-              .getByRole("link", { name: /Apply on example.org/ })
-              .click();
+            await page.getByRole("link", { name: /Apply ↗/ }).click();
             const portal = await popup;
             await portal.waitForURL("https://example.org/opening", {
               timeout: 5000,

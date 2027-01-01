@@ -201,9 +201,10 @@ export default function Page() {
           <h1>
             Find your next <em>role.</em>
           </h1>
-          {!data.listings?.length && (
-            <p>No external openings available yet. Check back shortly.</p>
-          )}
+          {!data.listings?.length &&
+            !data.jobs.some((j) => !j.closed && !j.sample) && (
+              <p>No openings available yet. Check back shortly.</p>
+            )}
           <Partners />
         </main>
       ) : screen === "home" ? (
@@ -228,9 +229,6 @@ function Home() {
   const { data, go, run, open } = useApp();
   const [hire, toggle] = useState(false);
   const [menu, showMenu] = useState(false);
-  const [offset, shift] = useState(0);
-  const swipe = useRef([0, 0]);
-  const turn = (n: number) => shift((v) => (v + n + 6) % 6);
   const [topic, setTopic] = useState(0);
   const steps = [
     [
@@ -296,12 +294,13 @@ function Home() {
         </header>
         <button
           className="tape"
+          aria-label={hire ? "Find jobs" : "Post a job"}
           onClick={() => {
             toggle(!hire);
             showMenu(false);
           }}
         >
-          {Array.from({ length: 5 }, (_, i) => (
+          {Array.from({ length: 8 }, (_, i) => (
             <span key={i} aria-hidden={i !== 0}>
               {hire
                 ? "Looking for work? Find jobs"
@@ -323,11 +322,13 @@ function Home() {
                 onClick={() => {
                   toggle(i === 1);
                   showMenu(false);
+                  if (i === 2) {
+                    go("jobs");
+                    return;
+                  }
                   if (i > 1)
                     requestAnimationFrame(() =>
-                      document
-                        .getElementById(i === 2 ? "roles" : "process")
-                        ?.scrollIntoView(),
+                      document.getElementById("process")?.scrollIntoView(),
                     );
                 }}
               >
@@ -338,158 +339,52 @@ function Home() {
           </div>
         )}
       </div>
-      <section className="poster">
+      <section className="newPoster">
+        <div className="audience">
+          <button aria-pressed={!hire} onClick={() => toggle(false)}>
+            Find a job
+          </button>
+          <button aria-pressed={hire} onClick={() => toggle(true)}>
+            Hire talent
+          </button>
+        </div>
         <h1>
-          {hire ? "Real skills" : "Your rank"}{" "}
-          <svg viewBox="0 0 56 56" aria-hidden="true">
-            <path
-              d="M28 0V56M0 28H56M8 48 48 8M8 8 48 48"
-              stroke="currentColor"
-              strokeWidth="7"
-            />
-          </svg>{" "}
-          <span>{hire ? "Better hires" : "Explained"}</span>
-        </h1>
-        <p>
           {hire ? (
             <>
-              Compare <mark>anonymous profiles</mark> and give every applicant{" "}
-              <mark>useful feedback.</mark>
+              Scout talent.
+              <br />
+              <em>Test real skills.</em>
             </>
           ) : (
             <>
-              See your <mark>leaderboard position</mark> and what shaped it.
-              <br /> See <mark>salary ranges</mark>, criteria and feedback.
+              Apply for a job.
+              <br />
+              <em>Know your rank.</em>
             </>
           )}
+        </h1>
+        <p>
+          {hire
+            ? "Filter applicants by skill, experience and budget. Compare anonymous profiles, then send shortlisted candidates your own assessments and questions."
+            : "Apply directly on Open Hire to see where you rank among applicants. Compare scores by skill and get feedback from the hiring team."}
         </p>
-        <div
-          className="arc"
-          onTouchStart={(e) => {
-            swipe.current = [e.touches[0].clientX, e.touches[0].clientY];
-          }}
-          onTouchEnd={(e) => {
-            const touch = e.changedTouches[0],
-              dx = touch.clientX - swipe.current[0];
-            if (
-              Math.abs(dx) > 48 &&
-              Math.abs(dx) > Math.abs(touch.clientY - swipe.current[1])
-            )
-              turn(Math.sign(dx));
-          }}
-        >
-          {[
-            "Job alerts",
-            "Skills Passport",
-            "Explore roles",
-            "Private leaderboard",
-            "Applications",
-            "Your profile",
-          ].map((t, i) => (
-            <button
-              key={t}
-              className={"print print" + i + " slot" + ((i + offset) % 6)}
-              onClick={() => {
-                if (i === 3 && !hire)
-                  document.getElementById("leaderboard")?.scrollIntoView({
-                    behavior: matchMedia("(prefers-reduced-motion: reduce)")
-                      .matches
-                      ? "instant"
-                      : "smooth",
-                  });
-                else if (i === 2)
-                  document.getElementById("roles")?.scrollIntoView();
-                else if (i === 5) start();
-                else
-                  explore(
-                    hire
-                      ? "work"
-                      : [
-                          "tracker",
-                          "passport",
-                          "work",
-                          "coach",
-                          "tracker",
-                          "profile",
-                        ][i],
-                  );
-              }}
-            >
-              <div aria-hidden="true">
-                {i === 0 ? (
-                  <Files />
-                ) : i === 1 ? (
-                  <>
-                    <span>
-                      SKILLS
-                      <br />
-                      PASSPORT
-                    </span>
-                    <ShieldCheck />
-                  </>
-                ) : i === 2 ? (
-                  <span>Open salaries.</span>
-                ) : i === 3 ? (
-                  <>
-                    <MiniBoard />
-                  </>
-                ) : i === 4 ? (
-                  <>
-                    <span>Feedback</span>
-                    <div className="dots">
-                      {Array.from({ length: 15 }, (_, n) => (
-                        <i key={n}>{["↗", "✓", "✳"][n % 3]}</i>
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <Photo index={2} />
-                )}
-              </div>
-              <footer>
-                {hire
-                  ? [
-                      "Applicants",
-                      "Screening",
-                      "Hiring process",
-                      "Applicant ranking",
-                      "Hiring metrics",
-                      "Post a job",
-                    ][i]
-                  : i === 0
-                    ? "Feedback"
-                    : t}
-                <ArrowUpRight />
-              </footer>
-            </button>
-          ))}
-        </div>
-        <div className="fanControls">
-          <button onClick={() => turn(1)} aria-label="Previous feature">
-            ←
+        <div className="heroActions">
+          <button
+            onClick={() => (hire ? start() : go(data.me ? "work" : "jobs"))}
+          >
+            {hire ? "Post a job" : "Explore jobs"} <ArrowUpRight />
           </button>
-          <span>Explore features</span>
-          <button onClick={() => turn(-1)} aria-label="Next feature">
-            →
-          </button>
-        </div>
-        <div className="posterAction">
           <button
             onClick={() =>
               hire
-                ? start()
+                ? document.getElementById("roles")?.scrollIntoView()
                 : document.getElementById("leaderboard")?.scrollIntoView()
             }
           >
-            {hire ? "Start hiring" : "Try the leaderboard"} <ArrowRight />
+            {hire ? "How hiring works" : "Try the leaderboard"} ↓
           </button>
           {demo && (
-            <button onClick={() => explore("work")}>
-              {data.me?.role === (hire ? "employer" : "candidate")
-                ? "Open dashboard"
-                : "Explore demo"}{" "}
-              <ArrowUpRight />
-            </button>
+            <button onClick={() => explore("work")}>Explore demo</button>
           )}
         </div>
       </section>
@@ -504,7 +399,7 @@ function Home() {
         />
       )}
       <section className="featured" id="roles">
-        {!hire && !jobs.length && <Partners />}
+        {!hire && !jobs.length && <Partners preview />}
         {(hire || jobs.length > 0 || !data.listings?.length) && (
           <>
             <div className="between">
@@ -577,7 +472,7 @@ function Home() {
             )}
           </>
         )}
-        {!hire && jobs.length > 0 && <Partners />}
+        {!hire && jobs.length > 0 && <Partners preview />}
       </section>
       {!hire && jobs[0] && (
         <section className="walkthrough" id="process">

@@ -246,3 +246,278 @@
     width: 91%;
   }
 }
+.studio .tape {
+  height: 28px;
+  padding: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  color: #171518;
+}
+.studio .tape span {
+  display: block;
+  flex: none;
+  line-height: 28px;
+  animation: openHireTicker 7s linear infinite;
+}
+.studio .tape:hover span {
+  animation-play-state: paused;
+}
+@keyframes openHireTicker {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+.studio .newPoster {
+  text-align: center;
+  padding: clamp(40px, 5vw, 80px) 16px clamp(52px, 6vw, 98px);
+  background: radial-gradient(ellipse at 50% 110%, #e5dcff, transparent 60%);
+}
+.newPoster .audience {
+  display: inline-flex;
+  padding: 4px;
+  background: #e9e7eb;
+  border-radius: 100px;
+  gap: 2px;
+}
+.newPoster .audience button,
+.heroActions button,
+.boardHeading button,
+.openings .moreJobs {
+  border-radius: 60px;
+  background: transparent;
+  color: #231f25;
+  padding: 12px 19px;
+  font:
+    550 14px/1.25 "Inter Variable",
+    sans-serif;
+}
+.audience button[aria-pressed="true"],
+.heroActions button:first-child,
+.boardHeading button,
+.openings .moreJobs {
+  background: #221f23;
+  color: white;
+}
+.studio .newPoster h1 {
+  font:
+    630 clamp(36px, min(10vw, 11vh), 120px)/1 "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.08em;
+  margin: 28px auto 20px;
+  color: #211e20;
+  display: block;
+  max-width: 100%;
+}
+.newPoster h1 em {
+  font-style: normal;
+  color: #613bfa;
+}
+.studio .newPoster p {
+  max-width: 620px;
+  font:
+    450 clamp(16px, 1.5vw, 21px)/1.5 "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.03em;
+  margin: 0 auto;
+  color: #48424b;
+}
+.heroActions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 26px auto 0;
+}
+.heroActions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #27203433;
+}
+.heroActions button:first-child {
+  background: #603bfa;
+  color: white;
+  border-color: transparent;
+}
+.heroActions button:hover,
+.boardHeading button:hover,
+.openings .moreJobs:hover {
+  background: #afff70;
+  color: #201d21;
+}
+.heroActions svg {
+  width: 19px;
+  height: 19px;
+}
+.boardHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.boardHeading h3 {
+  font:
+    600 24px/1.15 "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.055em;
+  margin: 0;
+}
+.boardHeading h3 span {
+  color: #603bfa;
+}
+.openings .partnerGrid article.vacancyCard {
+  border: 1px solid #e1e0e4;
+  border-radius: 24px;
+  padding: 8px;
+  box-shadow: 0 3px 8px #28234008;
+  transition:
+    transform 0.22s,
+    box-shadow 0.22s;
+}
+.vacancyCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px #211e2912 !important;
+}
+.cardPaper {
+  background: #e5dcff;
+  border-radius: 17px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 22px;
+  padding: 18px;
+  min-height: 200px;
+}
+.hue1 .cardPaper {
+  background: #d8f6e9;
+}
+.hue2 .cardPaper {
+  background: #ffe6cf;
+}
+.hue3 .cardPaper {
+  background: #dbeaff;
+}
+.hue4 .cardPaper {
+  background: #f9dfed;
+}
+.hue5 .cardPaper {
+  background: #e7f7c5;
+}
+.companyLine,
+.cardChips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.companyLine b {
+  flex: 1;
+  min-width: 90px;
+}
+.initialMark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: #211e22;
+  color: white;
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+.openings .partnerGrid .cardPaper h3 {
+  font:
+    600 clamp(21px, 1.8vw, 28px)/1.12 "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.055em;
+}
+.cardChips {
+  margin-top: auto;
+  gap: 5px;
+}
+.cardChips span {
+  padding: 6px 9px;
+  border: 1px solid #28223636;
+  border-radius: 30px;
+  font-size: 12px;
+}
+.openings .partnerGrid .vacancyCard footer {
+  background: transparent;
+  display: flex;
+  padding: 6px 8px 10px;
+  gap: 5px;
+  align-items: center;
+  margin: 0;
+}
+.vacancyCard footer > div {
+  flex: 1;
+  min-width: 90px;
+}
+.vacancyCard footer small {
+  display: block;
+  margin-top: 3px;
+}
+.openings .vacancyCard footer a,
+.openings .jobDetails {
+  font:
+    550 13px/1.2 "Inter Variable",
+    sans-serif;
+  border-radius: 40px;
+  padding: 12px;
+  white-space: nowrap;
+}
+.openings .vacancyCard footer a {
+  background: #211e22;
+  color: white;
+}
+.openings .jobDetails {
+  background: #f3f2f6;
+  color: #241e28;
+}
+.openings .moreJobs {
+  display: block;
+  margin: 22px auto;
+}
+.scoutFilters,
+.metricSwitch {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.scoutFilters > * {
+  flex: 1 1 145px;
+  min-width: 0;
+}
+@media (max-width: 650px) {
+  .newPoster .heroActions button {
+    padding: 12px;
+    font-size: 13px;
+  }
+  .studio .newPoster h1 {
+    font-size: 11.2vw;
+  }
+  .studio .featured .partnerGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .boardHeading h3 {
+    font-size: 21px;
+  }
+  .cardPaper {
+    min-height: 175px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio .tape span {
+    animation: none;
+  }
+  .vacancyCard:hover {
+    transform: none;
+  }
+}
