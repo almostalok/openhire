@@ -1,6 +1,8 @@
+import { JobFilters } from "./jobFilters";
+import { allFilters, matches } from "../shared/jobFilters";
 import { OrbitArt } from "./orbit";
 import { Rounds } from "./rounds";
-import { Partners, Evidence, Exam } from "./platform";
+import { Partners, Evidence, Exam, ExternalTracker } from "./platform";
 import { active } from "../shared/platform";
 import { currentStatus, nextDue } from "../shared/catalog";
 import { useRef, useState } from "react";
@@ -193,7 +195,11 @@ function JobTile({ j }: { j: Job }) {
           <div>
             <b>{j.company}</b>
             <small>
-              {j.sample ? "Sample · " : ""}
+              {j.sample ? (
+                "Sample · "
+              ) : (
+                <span className="nativeRole">Open Hire direct</span>
+              )}
               {age(j)}
             </small>
           </div>
@@ -263,7 +269,14 @@ function Activity() {
         </div>
         {(
           [
-            ["tracker", "Applications", data.entries.length, Files],
+            [
+              "tracker",
+              "Applications",
+              data.entries.length +
+                (data.external?.filter((r) => r.status !== "Opened").length ??
+                  0),
+              Files,
+            ],
             ["saved", "Saved roles", data.saved.length, Bookmark],
             ["tracker", "Awaiting feedback", responses.length, Clock3],
           ] as const
@@ -312,38 +325,28 @@ export function Discover({ saved }: { saved: boolean }) {
   const { data, run, go, open } = useApp();
   const [n, set] = useState(0),
     [q, search] = useState(""),
-    [mode, filter] = useState(""),
+    [criteria, changeCriteria] = useState(allFilters),
     [filters, show] = useState(false);
   const x = useRef(0);
   const [deck, display] = useState(false);
   const p = data.me!.profile,
     prefs = preferencesFor(p);
-  const [track, setTrack] = useState(""),
-    [type, setType] = useState("");
-  const activeFilters = !!(q || mode || track || type);
+  const activeFilters = !!q || Object.values(criteria).some(Boolean);
   function clear() {
-    filter("");
+    changeCriteria(allFilters);
     search("");
-    setTrack("");
-    setType("");
     set(0);
   }
+  const native = data.jobs.filter(
+    (j) => !j.closed && (!saved || data.saved.includes(j.id)),
+  );
+  const partners = saved ? [] : (data.listings ?? []);
   const list = sortRoles(
-    data.jobs,
+    native,
     prefs,
     data.entries.map((e) => e.job),
-  ).filter(
-    (j) =>
-      !j.closed &&
-      (!saved || data.saved.includes(j.id)) &&
-      (!mode || j.mode === mode) &&
-      (!track || String(j.path) === track) &&
-      (!type || j.intern === (type === "Internship")) &&
-      [j.company, j.title, j.city, ...j.skills]
-        .join(" ")
-        .toLowerCase()
-        .includes(q.trim().toLowerCase()),
-  );
+  ).filter((j) => matches(j, criteria, q));
+  const external = partners.filter((i) => matches(i, criteria, q));
   const index = n % list.length,
     j = list[index];
   const applied = j && data.entries.some((e) => e.job === j.id);
@@ -374,7 +377,7 @@ export function Discover({ saved }: { saved: boolean }) {
           <div className="between feedTitle">
             <h2>
               {saved ? "Saved roles" : "Jobs for you"}{" "}
-              <span>{list.length}</span>
+              <span>{list.length + external.length}</span>
             </h2>
             <div className="row">
               <div className="displayToggle">
@@ -388,6 +391,7 @@ export function Discover({ saved }: { saved: boolean }) {
                 </button>
                 <button
                   aria-label="Swipe view"
+                  disabled={!list.length}
                   title="Swipe view"
                   aria-pressed={deck}
                   onClick={() => display(true)}
@@ -430,72 +434,41 @@ export function Discover({ saved }: { saved: boolean }) {
             </button>
           </div>
           {filters && (
-            <div className="bar searchBar">
-              <select
-                aria-label="Work mode"
-                value={mode}
-                onChange={(e) => {
-                  filter(e.target.value);
-                  set(0);
-                }}
-              >
-                <option value="">All modes</option>
-                <option>Remote</option>
-                <option>On-site</option>
-                <option>Hybrid</option>
-              </select>
-              <select
-                aria-label="Career path"
-                value={track}
-                onChange={(e) => {
-                  setTrack(e.target.value);
-                  set(0);
-                }}
-              >
-                <option value="">All careers</option>
-                {paths.map((s, i) => (
-                  <option key={s} value={i}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label="Role type"
-                value={type}
-                onChange={(e) => {
-                  setType(e.target.value);
-                  set(0);
-                }}
-              >
-                <option value="">All types</option>
-                <option>Full-time</option>
-                <option>Internship</option>
-              </select>
-              <button className="link" onClick={clear}>
-                Reset
-              </button>
-            </div>
+            <JobFilters
+              roles={[...native, ...partners]}
+              value={criteria}
+              onChange={(v) => {
+                changeCriteria(v);
+                set(0);
+              }}
+              reset={clear}
+            />
           )}
-          {!saved && <Partners />}
+
+          {!!list.length && !saved && data.listings?.length ? (
+            <h3>On Open Hire · {list.length}</h3>
+          ) : null}
           {!j ? (
-            <Blank>
-              <h3>
-                {activeFilters
-                  ? "No matching roles"
-                  : saved
-                    ? "No saved roles yet"
-                    : "No open roles yet"}
-              </h3>
-              <button
-                onClick={() => {
-                  clear();
-                  if (!activeFilters) go("work");
-                }}
-              >
-                {activeFilters ? "Clear filters" : "Browse all roles"}{" "}
-                <ArrowRight />
-              </button>
-            </Blank>
+            external.length ? null : (
+              <Blank>
+                <h3>
+                  {activeFilters
+                    ? "No matching roles"
+                    : saved
+                      ? "No saved roles yet"
+                      : "No open roles yet"}
+                </h3>
+                <button
+                  onClick={() => {
+                    clear();
+                    if (!activeFilters) go("work");
+                  }}
+                >
+                  {activeFilters ? "Clear filters" : "Browse all roles"}{" "}
+                  <ArrowRight />
+                </button>
+              </Blank>
+            )
           ) : !deck ? (
             <div className="jobGrid">
               {list.map((role) => (
@@ -544,6 +517,9 @@ export function Discover({ saved }: { saved: boolean }) {
                   <div className="summary">
                     <Mark j={j} />
                     <small>
+                      {!j.sample && (
+                        <span className="nativeRole">Open Hire direct</span>
+                      )}{" "}
                       {j.company} {applied && " · Applied"}
                     </small>
                     <h2>{j.title}</h2>
@@ -655,6 +631,7 @@ export function Discover({ saved }: { saved: boolean }) {
               </aside>
             </div>
           )}
+          <Partners items={external} />
         </div>
         {!deck && <Activity />}
       </div>
@@ -677,6 +654,7 @@ export function Details({ j }: { j: Job }) {
   return (
     <Sheet close={() => open(null)}>
       <div className="roleHead">
+        {!j.sample && <span className="nativeRole">Open Hire direct</span>}
         <Heading j={j} />
         <div className="roleFacts">
           <span>{range(j)}</span>
@@ -900,11 +878,13 @@ export function Tracker({ target }: { target: string }) {
       <div className="pageTitle">
         <h1>Applications</h1>
         <small>
-          {data.entries.length} total ·{" "}
-          {data.entries.filter((e) => nextDue(e)).length} awaiting feedback
+          {data.entries.length} on Open Hire · {data.external?.length ?? 0}{" "}
+          external · {data.entries.filter((e) => nextDue(e)).length} awaiting
+          feedback
         </small>
       </div>
-      {!data.entries.length && (
+      <ExternalTracker />
+      {!data.entries.length && !data.external?.length && (
         <Blank>
           Once you apply, follow decisions and feedback here.
           <button onClick={() => go("work")}>

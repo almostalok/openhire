@@ -33,6 +33,7 @@ export async function smoke(database) {
       OH_AI: "off",
       OH_SMTP_URL: inbox.url,
       OH_VERIFICATION_IDS: reviewer,
+      OH_SOURCE_IDS: reviewer,
       OH_ASSESSMENT_IDS: reviewer,
       OH_VALIDATED_PATHS: "1",
       OH_MAIL_FROM: "test@example.invalid",

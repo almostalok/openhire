@@ -276,6 +276,15 @@ async function snapshot(me: Me | null): Promise<Model> {
   return {
     me,
     listings: employer ? [] : listings,
+    external:
+      employer || me.demo
+        ? []
+        : (
+            await query(
+              "select data from external_tracking where member=$1 order by data->>'updated' desc",
+              [me.id],
+            )
+          ).map((r) => r.data),
     workspace: { ...account, customer: undefined, reference: undefined },
     credentials: await passportRecords(me),
     ops: await admin(me),

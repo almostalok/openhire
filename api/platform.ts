@@ -20,6 +20,7 @@ import {
   draftDeadline,
   tiers,
   Listing,
+  externalStages,
 } from "../shared/platform";
 import { privateLine } from "../shared/portfolio";
 import { Query, query } from "./db";
@@ -175,6 +176,7 @@ export async function admin(me: Me) {
   };
 }
 export const extensionActions = [
+  "trackExternal",
   "verifyWork",
   "dispute",
   "moderate",
@@ -210,6 +212,10 @@ export function reviseEvidence(d: Entry, score: number, reason: string) {
   d.scores = [score, ...d.scores.slice(1)];
 }
 const item = z.object({
+  field: short.optional(),
+  jobType: short.optional(),
+  experience: short.optional(),
+  skills: z.array(short).max(30).optional(),
   company: short,
   title: short,
   city: short,
@@ -279,6 +285,53 @@ export async function operate(q: Query, me: Me, action: string, b: any) {
       ref,
       JSON.stringify(details),
     ]);
+  if (action === "trackExternal") {
+    check(candidate && !me.demo && id);
+    const [previous] = await q(
+      "select data from external_tracking where member=$1 and listing=$2",
+      [me.id, id],
+    );
+    if (b.remove === true) {
+      await q("delete from external_tracking where member=$1 and listing=$2", [
+        me.id,
+        id,
+      ]);
+      return;
+    }
+    if (!previous) {
+      check(b.status === "Opened");
+      const [row] = await q(
+        "select data from listings where id=$1 and data->>'expires'>$2 and data->>'checked'>$3",
+        [id, now(), new Date(Date.now() - 7 * day).toISOString()],
+      );
+      check(row, "Listing no longer available.");
+      await q("insert into external_tracking values ($1,$2,$3)", [
+        me.id,
+        id,
+        JSON.stringify({
+          listing: row.data,
+          status: "Opened",
+          updated: now(),
+          followUp: "",
+        }),
+      ]);
+      return;
+    }
+    if (b.status === "Opened" && b.manual !== true) return;
+    const data = previous.data;
+    if (b.status !== undefined)
+      data.status = parse(z.enum(externalStages), b.status);
+    if (b.followUp !== undefined)
+      data.followUp = parse(z.union([z.literal(""), z.iso.date()]), b.followUp);
+    if (["Offer", "Declined", "Withdrawn"].includes(data.status))
+      data.followUp = "";
+    data.updated = now();
+    await q(
+      "update external_tracking set data=$3 where member=$1 and listing=$2",
+      [me.id, id, JSON.stringify(data)],
+    );
+    return;
+  }
   if (action === "read") {
     await q("update notices set seen=true where member=$1", [me.id]);
     return;

@@ -462,5 +462,28 @@ export async function journeys(base, origin, inbox) {
   await step("End employer access on sign out", async () => {
     assert.equal((await team("logout")).me, null);
   });
+  await step(
+    "Publish a synthetic external vacancy for browser checks",
+    async () => {
+      await ops("import", {
+        source: "Fixture portal",
+        domain: "example.org",
+        permission: "Synthetic browser fixture",
+        items: [
+          {
+            title: "External Analyst",
+            jobType: "Internship",
+            experience: "0–2 years",
+            field: "Data analytics",
+            city: "Pune",
+            company: "Example Studio",
+            mode: "Remote",
+            url: "https://example.org/opening",
+            expires: new Date(Date.now() + 86400000).toISOString(),
+          },
+        ],
+      });
+    },
+  );
   console.log("Staging journey checks passed:", passed);
 }

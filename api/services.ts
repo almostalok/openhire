@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import {refreshIndex} from "./indexJobs";
 import { mailReady, mailTransport } from "./mail";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { BadRequestException } from "@nestjs/common";
@@ -371,6 +372,7 @@ export function startJobs() {
       await scheduled();
       if (Date.now() - lastFeed > 6 * 3600000) {
         await refreshFeeds();
+        if(env.OH_JOB_INDEX==="1") await refreshIndex(query);
         lastFeed = Date.now();
       }
     } catch {

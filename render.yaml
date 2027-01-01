@@ -7,6 +7,8 @@ services:
     autoDeployTrigger: "off"
     healthCheckPath: /health/live
     envVars:
+      - key: OH_JOB_INDEX
+        value: "1"
       - key: DATABASE_URL
         sync: false
       - key: OH_BREVO_KEY

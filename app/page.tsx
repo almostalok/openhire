@@ -152,6 +152,10 @@ export default function Page() {
       });
     else
       void run("state").then((ok) => {
+        if (ok && view === "jobs") {
+          go("jobs");
+          return;
+        }
         if (start && ok)
           go(
             start === "login"
@@ -186,6 +190,22 @@ export default function Page() {
         <div className="loading">
           <Logo />
         </div>
+      ) : screen === "jobs" ? (
+        <main className="publicJobs">
+          <header>
+            <Wordmark />
+            <button onClick={() => go(data.me ? "work" : "login")}>
+              {data.me ? "Dashboard" : "Sign in"} ↗
+            </button>
+          </header>
+          <h1>
+            Find your next <em>role.</em>
+          </h1>
+          {!data.listings?.length && (
+            <p>No external openings available yet. Check back shortly.</p>
+          )}
+          <Partners />
+        </main>
       ) : screen === "home" ? (
         <Home />
       ) : ["login", "hire", "join", "edit"].includes(screen) ? (
@@ -484,69 +504,80 @@ function Home() {
         />
       )}
       <section className="featured" id="roles">
-        {!hire && <Partners />}
-        <div className="between">
-          <h2>{hire ? "Inside the hiring process" : "Featured roles"}</h2>
-          {!hire && <Arrows move={move} />}
-        </div>
-        {!hire ? (
-          <div className="rail" ref={rail}>
-            {jobs.map((j) => (
-              <button key={j.id} className="tile" onClick={() => open(j)}>
-                <div className="row">
-                  <Mark j={j} />
-                  <div>
-                    {j.company}
+        {!hire && !jobs.length && <Partners />}
+        {(hire || jobs.length > 0 || !data.listings?.length) && (
+          <>
+            <div className="between">
+              <h2>{hire ? "Inside the hiring process" : "Featured roles"}</h2>
+              {!hire && <Arrows move={move} />}
+            </div>
+            {!hire ? (
+              <div className="rail" ref={rail}>
+                {jobs.map((j) => (
+                  <button key={j.id} className="tile" onClick={() => open(j)}>
+                    <div className="row">
+                      <Mark j={j} />
+                      <div>
+                        {j.company}
+                        <small>
+                          {j.sample ? (
+                            "Sample · "
+                          ) : (
+                            <span className="nativeRole">Open Hire direct</span>
+                          )}
+                          {age(j)}
+                        </small>
+                      </div>
+                    </div>
+                    <h3>{j.title}</h3>
+                    <div className="rule" />
                     <small>
-                      {j.sample ? "Sample · " : ""}
-                      {age(j)}
+                      {j.experience} · {j.city} · {j.mode}
                     </small>
-                  </div>
-                </div>
-                <h3>{j.title}</h3>
-                <div className="rule" />
-                <small>
-                  {j.experience} · {j.city} · {j.mode}
-                </small>
-                <div className="row lead">
-                  {j.sample && <Photo index={j.mark} />}
-                  {j.sample
-                    ? leads[j.mark % 4] + " is hiring"
-                    : (j.lead || j.company) + " is hiring"}
-                </div>
-                <div className="between">
-                  <span className="circle">
-                    <ArrowRight />
-                  </span>
-                  {range(j)}
-                </div>
-              </button>
-            ))}
-            {!jobs.length && <p>New roles will appear here once published.</p>}
-          </div>
-        ) : (
-          <div className="steps">
-            {[
-              "Publish pay and criteria",
-              "Review anonymous profiles",
-              "Explain every decision",
-            ].map((s, i) => (
-              <article className="panel" key={s}>
-                <small>0{i + 1}</small>
-                <h3>{s}</h3>
-                <p>
-                  {
-                    [
-                      "Set the salary range, benefits and skill weights before the first application.",
-                      "Compare project work and skill results. Check budget fit while keeping salary expectations private.",
-                      "Give each applicant a reason and a concrete next step within seven days.",
-                    ][i]
-                  }
-                </p>
-              </article>
-            ))}
-          </div>
+                    <div className="row lead">
+                      {j.sample && <Photo index={j.mark} />}
+                      {j.sample
+                        ? leads[j.mark % 4] + " is hiring"
+                        : (j.lead || j.company) + " is hiring"}
+                    </div>
+                    <div className="between">
+                      <span className="circle">
+                        <ArrowRight />
+                      </span>
+                      {range(j)}
+                    </div>
+                  </button>
+                ))}
+                {!jobs.length && (
+                  <p>New roles will appear here once published.</p>
+                )}
+              </div>
+            ) : (
+              <div className="steps">
+                {[
+                  "Publish pay and criteria",
+                  "Review anonymous profiles",
+                  "Explain every decision",
+                ].map((s, i) => (
+                  <article className="panel" key={s}>
+                    <small>0{i + 1}</small>
+                    <h3>{s}</h3>
+                    <p>
+                      {
+                        [
+                          "Set the salary range, benefits and skill weights before the first application.",
+                          "Compare project work and skill results. Check budget fit while keeping salary expectations private.",
+                          "Give each applicant a reason and a concrete next step within seven days.",
+                        ][i]
+                      }
+                    </p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </>
         )}
+        {!hire && jobs.length > 0 && <Partners />}
       </section>
       {!hire && jobs[0] && (
         <section className="walkthrough" id="process">

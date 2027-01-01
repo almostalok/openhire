@@ -1,3 +1,5 @@
+import { JobFilters } from "./jobFilters";
+import { allFilters, matches } from "../shared/jobFilters";
 import { useState, type ReactNode, type FormEvent } from "react";
 import {
   day,
@@ -10,6 +12,8 @@ import {
 } from "../shared/catalog";
 import {
   Credential,
+  Listing,
+  externalStages,
   active,
   challenges,
   tiers,
@@ -377,49 +381,256 @@ function FeedForm() {
     </>
   );
 }
-export function Partners() {
-  const { data } = useApp(),
+export function Partners({ items }: { items?: Listing[] }) {
+  const { data, run, go } = useApp(),
     [q, set] = useState("");
+  const [criteria, change] = useState(allFilters);
+  const [selected, select] = useState<Listing | null>(null);
+  const roles =
+    items ?? (data.listings ?? []).filter((i) => matches(i, criteria, q));
+  if (items && !items.length) return null;
   if (!data.listings?.length) return null;
-  const items = data.listings.filter((i) =>
-    [i.title, i.city, i.company, i.mode]
-      .join(" ")
-      .toLowerCase()
-      .includes(q.trim().toLowerCase()),
-  );
+  const canTrack = data.me?.role === "candidate" && !data.me.demo;
   return (
-    <details className="panel">
-      <summary>Partner roles · {data.listings.length}</summary>
-      <div className="stack">
+    <section className="partnerFeed">
+      <h3>Open roles · {roles.length}</h3>
+      {!items && (
+        <div className="sourceTabs">
+          {["", ...new Set(data.listings.map((l) => l.source))].map((s) => (
+            <button
+              key={s}
+              aria-pressed={criteria.source === s}
+              onClick={() => change({ ...criteria, source: s })}
+            >
+              {s || "All sources"} ·{" "}
+              {data.listings!.filter((l) => !s || l.source === s).length}
+            </button>
+          ))}
+        </div>
+      )}
+      <p>
+        Explore here. Apply on the original portal.{" "}
+        {canTrack
+          ? "Select Apply to start tracking. Mark it applied after you submit."
+          : "Sign in with a candidate account to track your progress."}
+      </p>
+      {!items && (
         <input
           type="search"
-          placeholder="Search partner roles"
           value={q}
           onChange={(e) => set(e.target.value)}
+          aria-label="Search external jobs"
+          placeholder="Search external jobs"
         />
-        <small>
-          Apply directly on the employer’s site. External visits do not create
-          Open Hire ranks, deadlines or feedback commitments.
-        </small>
-        {items.map((i) => (
-          <div key={i.id} className="inset stack">
-            <b>
-              {i.title} · {i.company}
-            </b>
-            <p>
-              {i.city} · {i.mode} · {i.pay || "Pay undisclosed"}
-            </p>
-            <p>{i.eligibility || "Eligibility undisclosed"}</p>
-            <small>
-              {i.source} · Checked {date(i.checked)} · Expires {date(i.expires)}
-            </small>
-            <a href={i.url} target="_blank" rel="noreferrer">
-              Apply on employer site ↗
-            </a>
-          </div>
-        ))}
+      )}
+      {!items && (
+        <JobFilters
+          roles={data.listings}
+          value={criteria}
+          onChange={change}
+          reset={() => {
+            change(allFilters);
+            set("");
+          }}
+        />
+      )}
+      {!roles.length && <p>No matching external jobs.</p>}
+      <div className="partnerGrid">
+        {roles?.map((i) => {
+          const record = data.external?.find((r) => r.listing.id === i.id);
+          return (
+            <article key={i.id}>
+              <small>
+                <span
+                  className={
+                    "portalTag " + (i.source === "Astra" ? "astra" : "")
+                  }
+                >
+                  {i.source}
+                </span>{" "}
+                · External
+              </small>
+              <h3>
+                <button className="roleLink" onClick={() => select(i)}>
+                  {i.title}
+                </button>
+              </h3>
+              <b>{i.company}</b>
+              <p>
+                {i.city} · {i.mode} · {i.pay || "Pay undisclosed"}
+              </p>
+              <small>
+                {[i.jobType, i.field, i.experience].filter(Boolean).join(" · ")}
+              </small>
+              {i.eligibility && <p>{i.eligibility}</p>}
+              <small>
+                Checked {date(i.checked)}{" "}
+                {(!i.indexed || i.deadline || i.source === "Unstop") && (
+                  <> · Closes {date(i.deadline || i.expires)}</>
+                )}
+              </small>
+              <footer>
+                <button className="white" onClick={() => select(i)}>
+                  Details
+                </button>
+                <a
+                  href={i.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    if (canTrack && !record)
+                      void run("trackExternal", { id: i.id, status: "Opened" });
+                  }}
+                >
+                  Apply on {i.indexed ? i.source : new URL(i.url).hostname} ↗
+                </a>
+                {record && (
+                  <button className="white" onClick={() => go("tracker")}>
+                    {record.status} · Track
+                  </button>
+                )}
+              </footer>
+            </article>
+          );
+        })}
       </div>
-    </details>
+      {selected && (
+        <Sheet close={() => select(null)}>
+          <small>
+            {selected.source} · {selected.company}
+          </small>
+          <h2>{selected.title}</h2>
+          <p>
+            {selected.city} · {selected.mode}
+          </p>
+          <dl className="vacancyFacts">
+            {Object.entries({
+              Field: selected.field,
+              "Job type": selected.jobType,
+              Experience: selected.experience,
+              Pay: selected.pay,
+              Skills: selected.skills?.join(", "),
+              Eligibility: selected.eligibility,
+              Posted: selected.posted && date(selected.posted),
+              "Last checked": date(selected.checked),
+              "Apply by": selected.deadline
+                ? date(selected.deadline)
+                : selected.indexed && selected.source === "Astra"
+                  ? undefined
+                  : date(selected.expires),
+            }).map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v || "Undisclosed"}</dd>
+              </div>
+            ))}
+          </dl>
+          <p>
+            Confirm the latest requirements and availability on{" "}
+            {selected.source} before submitting.
+          </p>
+          <a
+            className="portalApply"
+            target="_blank"
+            rel="noopener noreferrer"
+            href={selected.url}
+            onClick={() => {
+              if (canTrack)
+                void run("trackExternal", {
+                  id: selected.id,
+                  status: "Opened",
+                });
+              select(null);
+            }}
+          >
+            Apply on {selected.source} ↗
+          </a>
+        </Sheet>
+      )}
+    </section>
+  );
+}
+export function ExternalTracker() {
+  const { data, run, busy } = useApp();
+  const records = data.external ?? [];
+  const today = new Date().toLocaleDateString("sv-SE");
+  if (!records.length) return null;
+  return (
+    <section className="partnerFeed">
+      <h3>Tracked external roles · {records.length}</h3>
+      <p>
+        Only you can see these updates. External portals don’t send us hiring
+        decisions.
+      </p>
+      <div className="partnerGrid">
+        {records.map(({ listing: i, status, followUp, updated }) => {
+          const change = (values: Record<string, string | boolean>) =>
+            run("trackExternal", { id: i.id, ...values });
+          const live = data.listings?.find((l) => l.id === i.id);
+          return (
+            <article key={i.id}>
+              <small>
+                {i.source} · Updated {date(updated)}
+              </small>
+              <h3>{i.title}</h3>
+              <b>
+                {i.company} · {i.city}
+              </b>
+              <label>
+                Your status
+                <select
+                  disabled={busy}
+                  value={status}
+                  onChange={(e) =>
+                    change({ status: e.target.value, manual: true })
+                  }
+                >
+                  {externalStages.map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </select>
+              </label>
+              {!["Offer", "Declined", "Withdrawn"].includes(status) && (
+                <label>
+                  {followUp && followUp <= today
+                    ? "Follow-up due"
+                    : "Follow-up date"}
+                  <input
+                    disabled={busy}
+                    type="date"
+                    value={followUp}
+                    onChange={(e) => change({ followUp: e.target.value })}
+                  />
+                </label>
+              )}
+              <footer>
+                {live ? (
+                  <a href={live.url} target="_blank" rel="noopener noreferrer">
+                    Apply on {live.source} ↗
+                  </a>
+                ) : (
+                  <small>Listing unavailable</small>
+                )}
+                <button
+                  className="white"
+                  disabled={busy}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        "Remove this role and its tracking history?",
+                      )
+                    )
+                      void change({ remove: true });
+                  }}
+                >
+                  Remove
+                </button>
+              </footer>
+            </article>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 export function AccountTools() {

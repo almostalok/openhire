@@ -266,6 +266,7 @@ export type Model = {
   workspace?: import("./platform").Workspace;
   credentials?: import("./platform").Credential[];
   listings?: import("./platform").Listing[];
+  external?: import("./platform").ExternalRecord[];
   ops?: import("./platform").AdminData;
   notices?: { id: string; kind: string; created: string }[];
   billing?: boolean;

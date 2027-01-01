@@ -1,0 +1,248 @@
+.nativeRole {
+  display: inline-block;
+  color: #201b25;
+  background: #afff72;
+  font:
+    600 11px/1.4 Inter,
+    sans-serif;
+  padding: 3px 7px;
+  border-radius: 5px;
+  margin: 3px 6px 3px 0;
+}
+.partnerFeed {
+  margin: 24px 0;
+  min-width: 0;
+  text-align: left;
+}
+.partnerFeed > p,
+.partnerGrid article p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 6px 0 12px;
+}
+.partnerGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 305px), 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.partnerGrid article {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 20px;
+  border-radius: 18px;
+  background: white;
+  border: 1px solid #dfdfe3;
+  color: #231f24;
+  overflow-wrap: anywhere;
+}
+.partnerGrid article h3 {
+  font-size: 22px;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin: 0;
+}
+.partnerGrid article small {
+  font-size: 12px;
+  color: #625a70;
+}
+.partnerGrid article b {
+  font-size: 14px;
+}
+.partnerGrid article label {
+  font-size: 13px;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.partnerFeed input,
+.partnerFeed select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px;
+  border-radius: 9px;
+  border: 1px solid #ddd;
+  background: #fafafa;
+  color: #231f24;
+}
+.partnerGrid article footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+.partnerGrid article footer a {
+  display: inline-block;
+  max-width: 100%;
+  background: #542bd9;
+  color: white;
+  font-size: 14px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  text-decoration: none;
+}
+.partnerGrid article footer a:hover {
+  background: #331c81;
+}
+.jobFilters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  align-items: end;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: #efedf5;
+  color: #25202c;
+}
+.jobFilters label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 550;
+}
+.jobFilters select,
+.jobFilters button {
+  background: white;
+  border: 1px solid #dedce5;
+  border-radius: 10px;
+  padding: 10px;
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  color: #25202c;
+  font: inherit;
+}
+@media (max-width: 540px) {
+  .jobFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 10px;
+  }
+  .boardLinks span {
+    width: 100%;
+  }
+}
+.publicJobs {
+  width: min(1200px, 94%);
+  margin: 0 auto;
+  padding: 24px 0 72px;
+}
+.publicJobs > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.publicJobs > header > button:last-child {
+  background: #201d20;
+  color: #fff;
+  padding: 12px 22px;
+  border-radius: 30px;
+}
+.publicJobs h1 {
+  font-family: "Inter Variable", Arial, sans-serif;
+  font-size: clamp(42px, 7vw, 96px);
+  line-height: 1;
+  letter-spacing: -0.075em;
+  font-weight: 500;
+  margin: 54px 0 28px;
+}
+.sourceTabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.sourceTabs button {
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 40px;
+  background: #ebe9f1;
+  color: #272134;
+}
+.sourceTabs button[aria-pressed="true"] {
+  background: #211e22;
+  color: #fff;
+}
+.publicJobs h1 em {
+  font-style: normal;
+  color: #623cff;
+}
+.publicJobs .partnerFeed > input {
+  width: 100%;
+  padding: 16px;
+  background: white;
+}
+.publicJobs .partnerGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.partnerGrid article .roleLink {
+  display: block;
+  text-align: left;
+  font: inherit;
+  letter-spacing: inherit;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  min-height: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.partnerGrid article .roleLink:hover {
+  color: #542bd9;
+}
+.partnerGrid article .portalTag {
+  display: inline-block;
+  border-radius: 6px;
+  background: #eae5ff;
+  color: #422ac2;
+  padding: 5px 9px;
+  font-weight: 600;
+}
+.partnerGrid article .astra {
+  background: #dcffc2;
+  color: #20532c;
+}
+.vacancyFacts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 13px 0;
+  border-bottom: 1px solid #eceaf0;
+}
+.vacancyFacts dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.vacancyFacts dt {
+  color: #665f71;
+}
+.portalApply {
+  display: block;
+  background: #5c39ef;
+  color: white;
+  text-decoration: none;
+  border-radius: 14px;
+  text-align: center;
+  padding: 16px;
+}
+@media (max-width: 960px) {
+  .publicJobs .partnerGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 660px) {
+  .publicJobs .partnerGrid {
+    grid-template-columns: 1fr;
+  }
+  .publicJobs {
+    width: 91%;
+  }
+}

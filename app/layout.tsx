@@ -8,6 +8,7 @@ import "./studio.css";
 import "./desks.css";
 import "./clarity.css";
 import "./rankings.css";
+import "./external.css";
 export const metadata = {
   title: "Open Hire • Early careers in India",
   description:

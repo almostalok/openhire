@@ -104,6 +104,7 @@ export async function connect() {
     "CREATE TABLE IF NOT EXISTS mail_codes(member text primary key references members(id), digest text, sent timestamptz default now(), attempts integer default 0)",
     "CREATE TABLE IF NOT EXISTS credentials(id text primary key, member text references members(id),data jsonb not null)",
     "CREATE TABLE IF NOT EXISTS listings(id text primary key,source text,data jsonb not null)",
+    "CREATE TABLE IF NOT EXISTS external_tracking(member text references members(id) on delete cascade, listing text, data jsonb not null, primary key(member,listing))",
     "CREATE TABLE IF NOT EXISTS receipts(id text primary key,member text,created timestamptz default now())",
     "CREATE TABLE IF NOT EXISTS notices(id text primary key,member text references members(id),kind text,created timestamptz default now(),seen boolean default false,tries integer default 0,state text default 'waiting',retry timestamptz default now())",
     "CREATE TABLE IF NOT EXISTS documents(id text primary key,member text references members(id),name text,content bytea,created timestamptz default now())",

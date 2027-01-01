@@ -70,7 +70,29 @@ export function reusable(c: Credential, path: number) {
     challenges[path][1] === challenges[c.path][1]
   );
 }
+export const externalStages = [
+  "Opened",
+  "Applied",
+  "Assessment",
+  "Interview",
+  "Offer",
+  "Declined",
+  "Withdrawn",
+] as const;
+export type ExternalRecord = {
+  listing: Listing;
+  status: (typeof externalStages)[number];
+  updated: string;
+  followUp: string;
+};
 export type Listing = {
+  indexed?: boolean;
+  deadline?: string;
+  posted?: string;
+  field?: string;
+  jobType?: string;
+  experience?: string;
+  skills?: string[];
   id: string;
   source: string;
   title: string;

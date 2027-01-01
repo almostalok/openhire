@@ -6,6 +6,47 @@ import assert from "node:assert/strict";
 import db from "../dist/api/db.js";
 import routes from "../dist/api/routes.js";
 import services from "../dist/api/services.js";
+import indexJobs from "../dist/api/indexJobs.js";
+import filters from "../dist/shared/jobFilters.js";
+test("Only open postings with source metadata enter job results", () => {
+  const now = Date.parse("2027-01-01T10:00:00Z");
+  const url = "https://useastra.in/jobs/example-12345";
+  const html =
+    '<script type="application/ld+json">' +
+    JSON.stringify({
+      "@graph": [
+        {
+          "@type": "JobPosting",
+          title: "Software Developer",
+          datePosted: "2026-12-31",
+          hiringOrganization: { name: "Example" },
+          employmentType: "FULL_TIME",
+        },
+      ],
+    }) +
+    "</script> Apply now Where Pune (Hybrid) 0–2 years SQL";
+  const job = indexJobs.vacancy("Astra", url, html, now);
+  assert.ok(
+    filters.matches(
+      job,
+      {
+        ...filters.allFilters,
+        mode: "Hybrid",
+        city: "Pune",
+        field: "Software development",
+        years: "2",
+        jobType: "Full-time",
+      },
+      "SQL",
+    ),
+  );
+  assert.equal(indexJobs.vacancy("Astra", url, "(Closed) " + html, now), null);
+  assert.equal(
+    indexJobs.vacancy("Astra", url, html.replace("Apply now", ""), now),
+    null,
+  );
+  assert.equal(Date.parse(job.expires) - now, 86400000);
+});
 if (process.env.OH_DISPOSABLE_TEST_PG) {
   const target = new URL(process.env.OH_DISPOSABLE_TEST_PG);
   assert.ok(["localhost", "127.0.0.1"].includes(target.hostname));
@@ -286,8 +327,39 @@ test("Source controls enforce domain, freshness and canonical listing identity",
   await assert.rejects(ops("import", { ...feed, domain: "other.example.org" }));
   await ops("import", feed);
   assert.equal((await user()).listings.length, 1);
+  const track = { id: item.url, status: "Opened" };
+  await assert.rejects(team("trackExternal", track));
+  await assert.rejects(
+    user("trackExternal", { ...track, id: "https://unlisted.example.org" }),
+  );
+  const opened = await user("trackExternal", track);
+  assert.equal(opened.external[0].status, "Opened");
+  assert.equal((await team()).external.length, 0);
+  await user("trackExternal", {
+    ...track,
+    status: "Applied",
+    followUp: "2030-03-09",
+  });
+  const repeat = await user("trackExternal", track);
+  assert.equal(repeat.external.length, 1);
+  assert.equal(repeat.external[0].status, "Applied");
+  assert.equal(repeat.external[0].followUp, "2030-03-09");
+  assert.equal(repeat.entries.length, opened.entries.length);
+  await assert.rejects(
+    user("trackExternal", { id: item.url, status: "Bogus" }),
+  );
   await ops("unlist", feed);
   assert.equal((await user()).listings.length, 0);
+  assert.equal(
+    (await user("trackExternal", { ...track, status: "Interview" })).external[0]
+      .listing.company,
+    item.company,
+  );
+  assert.equal(
+    (await user("trackExternal", { id: item.url, remove: true })).external
+      .length,
+    0,
+  );
 });
 test("Private rank sharing, explanations, expired access and resolution", async () => {
   const j = (await team("publish", { ...job, title: "Reporting specialist" }))
